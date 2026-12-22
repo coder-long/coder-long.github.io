@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>何龙 · 前端方向全栈开发工程师 | 成都</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 80px;
+    }
+    body {
+      margin: 0;
+      background: #080e16;
+      color: #f0f6ff;
+      font:
+        16px/1.8 system-ui,
+        "Microsoft YaHei",
+        sans-serif;
+      --mint: #61f5ce;
+      --line: #233342;
+      --soft: #a5b6c8;
+    }
+    a,
+    button {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button {
+      background: none;
+      border: none;
+      font: inherit;
+      padding: 0;
+    }
+    a:hover,
+    button:hover,
+    em {
+      color: var(--mint);
+    }
+    em {
+      font-style: normal;
+    }
+    main,
+    nav,
+    footer {
+      width: min(1120px, 90%);
+      margin: auto;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: #080e16ee;
+      z-index: 3;
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    nav,
+    .actions,
+    footer,
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    nav {
+      height: 72px;
+      font-size: 14px;
+      color: #c2cfdd;
+    }
+    .brand {
+      margin-right: auto;
+      font: bold 21px monospace;
+      color: white;
+      letter-spacing: 1px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #395064;
+      border-radius: 8px;
+      padding: 10px 21px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .primary,
+    .btn:hover {
+      background: var(--mint);
+      color: #071910;
+      border-color: var(--mint);
+    }
+    .primary:hover {
+      background: #a0ffe2;
+    }
+    nav .btn {
+      padding: 5px 14px;
+      color: var(--mint);
+    }
+    section {
+      padding: 66px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    #intro {
+      position: relative;
+      isolation: isolate;
+      min-height: 560px;
+      display: grid;
+      align-items: center;
+    }
+    .art {
+      position: absolute;
+      width: 57%;
+      right: 0;
+      top: 5%;
+      height: 90%;
+      z-index: -1;
+      mask-image: linear-gradient(90deg, transparent, #000 20%);
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+    .label,
+    time,
+    small {
+      font: 13px/1.6 monospace;
+      letter-spacing: 1px;
+      color: var(--mint);
+    }
+    .dot {
+      display: inline-block;
+      border-radius: 50%;
+      background: var(--mint);
+      width: 8px;
+      height: 8px;
+      box-shadow: 0 0 12px #61f5ce;
+      margin-right: 12px;
+    }
+    h1 {
+      font-size: clamp(56px, 6vw, 86px);
+      line-height: 1.2;
+      margin: 22px 0 12px;
+      letter-spacing: -2px;
+    }
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h2 {
+      font-size: 32px;
+    }
+    #intro h2 {
+      font-size: clamp(23px, 2.4vw, 34px);
+    }
+    p,
+    li {
+      color: var(--soft);
+    }
+    #intro p {
+      max-width: min(49%, 505px);
+      margin: 20px 0 30px;
+      font-size: 17px;
+    }
+    .head {
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+    .head span {
+      font: 14px monospace;
+      color: var(--mint);
+      margin-right: 16px;
+    }
+    .head small {
+      color: var(--soft);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card,
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #0f1925;
+      overflow: hidden;
+      text-align: left;
+      color: inherit;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      transition: 0.25s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--mint);
+    }
+    .body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+    }
+    h3 {
+      font-size: 20px;
+      line-height: 1.5;
+    }
+    .body p {
+      font-size: 15px;
+      margin: 12px 0 22px;
+    }
+    .body small {
+      margin-top: auto;
+      letter-spacing: 0;
+    }
+    .preview {
+      width: 100%;
+      height: 185px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at bottom, var(--glow), transparent 90%),
+        linear-gradient(#ffffff08 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+      background-size:
+        auto,
+        22px 22px,
+        22px 22px;
+      color: var(--accent);
+    }
+    svg {
+      width: 85%;
+      height: 90%;
+      filter: drop-shadow(0 8px 14px #0004);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 26% 1fr;
+      gap: 18px;
+      padding: 22px 0;
+    }
+    .row + .row {
+      border-top: 1px dashed var(--line);
+    }
+    .row p,
+    .grid p {
+      margin-top: 8px;
+    }
+    .stack {
+      border-left: 2px solid #2b706b;
+      padding-left: 20px;
+    }
+    .stack h3 {
+      font-size: 18px;
+    }
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .contact a {
+      font-family: monospace;
+    }
+    footer {
+      justify-content: space-between;
+      padding: 30px 0;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    dialog {
+      width: min(600px, 92%);
+      padding: 0;
+      overflow: auto;
+    }
+    .showcase { margin-top: 36px; }
+    .site { background: #0f1925; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .site button, .site img, dialog img { display: block; width: 100%; }
+    .site button:focus-visible { outline-offset: -4px; }
+    .site img { aspect-ratio: 8/5; object-fit: cover; }
+    .site a { display: block; padding: 12px 16px; }
+    .site a::after { content: '访问官网 ↗'; float: right; font-size: 13px; color: var(--mint); }
+    dialog:has(img) { width: min(1100px, 94%); }
+    dialog img { max-height: 72vh; object-fit: contain; }
+    dialog::backdrop {
+      background: #030912d9;
+      backdrop-filter: blur(6px);
+    }
+    dialog .preview {
+      height: 240px;
+    }
+    dialog .body {
+      padding: 28px;
+    }
+    dialog button {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 40px;
+      height: 40px;
+      background: #080e16;
+      border-radius: 50%;
+      font-size: 24px;
+      z-index: 1;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    li + li {
+      margin-top: 12px;
+    }
+    li::marker {
+      color: var(--mint);
+    }
+    body:has(dialog[open]) {
+      overflow: hidden;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .preview {
+        height: 210px;
+      }
+      .art {
+        position: relative;
+        width: 100%;
+        height: 290px;
+        top: 0;
+        mask-image: none;
+      }
+      #intro {
+        padding-bottom: 0;
+      }
+      #intro p {
+        max-width: 600px;
+      }
+      .row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      nav {
+        gap: 14px;
+      }
+      section {
+        padding: 42px 0;
+      }
+      .head small {
+        display: none;
+      }
+    }
+    @media (max-width: 550px) {
+      nav {
+        height: 60px;
+        font-size: 13px;
+      }
+      nav .btn,
+      .brand span {
+        display: none;
+      }
+      .actions {
+        gap: 10px;
+      }
+      .btn {
+        padding: 10px 14px;
+        font-size: 14px;
+      }
+      h2 {
+        font-size: 26px;
+      }
+      #intro p {
+        font-size: 16px;
+      }
+      .art {
+        height: 245px;
+      }
+      .contact a {
+        width: 100%;
+      }
+      .brand {
+        font-size: 18px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .card {
+        transition: none;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <a class="brand" href="#intro"
+        ><em>&lt;</em>HL<em>/&gt;</em> <span>何龙</span></a
+      ><a href="#work">项目</a><a href="#career">经历</a
+      ><a href="#skills">技能</a><a href="#contact">联系</a
+      ><a class="btn" href="resume.pdf" download="何龙-全栈开发工程师.pdf"
+        >下载简历 ↓</a
+      >
+    </nav>
+  </header>
+  <main>
+    <section id="intro">
+      <div>
+        <div class="label">
+          <i class="dot"></i>成都 · 寻找新机会 / 远程办公
+        </div>
+        <h1>你好，我是<em>何龙</em></h1>
+        <h2>全栈开发工程师 · 前端方向</h2>
+        <p>
+          7 年前端开发经验，主用 React、TypeScript 和 Next.js，做过 Node.js、Python 与小程序开发。参与海外保险品牌的购买站重构和亚太汽车经销商报表迁移。熟练使用Codex、GitHub Copilot、Cursor、Claude code等 AI 工具提升开发效率。
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#work">查看项目　↘</a
+          ><a class="btn" href="resume.pdf" download="何龙-全栈开发工程师.pdf"
+            >下载简历 PDF ↓</a
+          >
+        </div>
+      </div>
+      <div class="art" aria-hidden="true"><canvas></canvas></div>
+    </section>
+    <section id="work">
+      <div class="head">
+        <h2><span>01 /</span>项目经历</h2>
+        <small>点击卡片查看职责与技术细节 ↗</small>
+      </div>
+      <div class="grid" id="cards"></div>
+      <div class="head showcase"><h3>公开站点预览</h3><small>点击图片放大 · 当前版本可能与交付时不同</small></div>
+      <div class="grid" id="sites"></div>
+    </section>
+    <section id="career">
+      <div class="head">
+        <h2><span>02 /</span>工作经历</h2>
+        <small>EXPERIENCE</small>
+      </div>
+      <div class="row">
+        <time>2021.09 — 2027.01</time>
+        <div>
+          <h3>宁波思艾特科技有限公司</h3>
+          <p>
+            软件开发 ·
+            负责海外保险购买流程、多品牌站点及汽车经销商报表开发，参与 Node.js
+            报表服务和 Databricks 数据模型调整。
+          </p>
+        </div>
+      </div>
+      <div class="row">
+        <time>2020.09 — 2021.09</time>
+        <div>
+          <h3>成都禾润软件有限公司</h3>
+          <p>
+            软件开发 · 交付实时数据工作台和 Electron 桌面端，编写 Express
+            接口并与 C++ 模块联调。
+          </p>
+        </div>
+      </div>
+      <div class="row">
+        <time>2019.11 — 2020.08</time>
+        <div>
+          <h3>四川柴旭教育科技有限公司</h3>
+          <p>
+            Web 前端 · 独立完成蒙氏教育官网 13 个模块的 PC 端和移动端开发，封装下拉选择组件，并用 Vue 和 Vuex 开发农副产品销售后台。
+          </p>
+        </div>
+      </div>
+    </section>
+    <section id="skills">
+      <div class="head">
+        <h2><span>03 /</span>技术能力</h2>
+        <small>TECH STACK</small>
+      </div>
+      <div class="grid">
+        <div class="stack">
+          <h3>前端开发与组件复用</h3>
+          <p>
+            主用 React、Next.js 和 TypeScript，也用 Vue 和 Vuex 开发过销售后台。用 Preact 封装投保组件，通过 Tailwind CSS 适配不同品牌和移动端布局。
+          </p>
+        </div>
+        <div class="stack">
+          <h3>表单、状态与支付</h3>
+          <p>
+            用 Zustand 管理多步投保状态，配合 React Hook Form 和 Yup 校验表单。在澳大利亚邮政站接入 PayPal SDK，衔接投保与支付流程。
+          </p>
+        </div>
+        <div class="stack">
+          <h3>报表与数据可视化</h3>
+          <p>
+            使用 TanStack Table 和 Query 实现报表筛选、排序与分页，通过 URL 恢复筛选条件。用 ECharts 展示统计趋势，用 AntV G6 绘制关系图。
+          </p>
+        </div>
+        <div class="stack">
+          <h3>服务端与数据排障</h3>
+          <p>
+            从页面请求追踪到 Node.js Serverless 服务和 SQL，定位报表超时原因。调整分页查询以匹配日期索引，在 Databricks 核对新旧报表结果。
+          </p>
+        </div>
+        <div class="stack">
+          <h3>桌面应用与实时通信</h3>
+          <p>
+            用 Electron 实现本地文件读写和 PDF、Word 预览，编写 Express 接口并与 C++ 模块联调。通过 WebSocket 为业务工作台接入实时数据。
+          </p>
+        </div>
+        <div class="stack">
+          <h3>工程化与自动化测试</h3>
+          <p>
+            参与 Nx 单仓架构设计，搭建 Vite 构建流程，优化 Webpack 5 配置。用 Husky 和 lint-staged 执行提交检查，用 Vitest 验证排序和筛选状态回填。
+          </p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="head">
+        <h2><span>04 /</span>教育背景</h2>
+        <small>EDUCATION</small>
+      </div>
+      <div class="row">
+        <time>2023.03 — 2025.07</time>
+        <div>四川师范大学 · 计算机科学与技术</div>
+      </div>
+      <div class="row">
+        <time>2017.09 — 2020.06</time>
+        <div>四川农业大学 · 计算机信息管理</div>
+      </div>
+    </section>
+    <section id="contact">
+      <div class="head">
+        <h2><span>05 /</span>联系我</h2>
+        <small>GET IN TOUCH</small>
+      </div>
+      <div class="contact">
+        <a class="btn primary" href="mailto:2935842944@qq.com"
+          >2935842944@qq.com ↗</a
+        ><a class="btn" href="tel:+8615984502217">159 8450 2217 ↗</a
+        ><a class="btn" href="https://coder-long.github.io"
+          >coder-long.github.io ↗</a
+        >
+      </div>
+    </section>
+  </main>
+  <footer>何龙 · 成都<a href="#intro">返回顶部 ↑</a></footer>
+  <dialog aria-labelledby="project">
+    <button aria-label="关闭">×</button>
+    <article></article>
+  </dialog>
+  <script src="site.js"></script>
+</html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>何龙 · 前端开发工程师 / 全栈开发工程师 / AI 开发工程师 | 成都</title>
+  <meta name="theme-color" content="#080e16" />
+  <script>
+    (() => {
+      let saved = null;
+      try { saved = localStorage.getItem('resume-theme'); } catch {}
+      const dark = saved ? saved === 'dark' : !matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <script src="resume.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a class="brand" href="#intro"><em>&lt;</em>HL<em>/&gt;</em> <span>何龙</span></a>
+      <a href="#career">经历</a>
+      <a href="#work">项目</a>
+      <a href="#skills">技能</a>
+      <a href="#ai">AI</a>
+      <a href="#contact">联系</a>
+      <button class="theme" type="button" aria-label="切换为浅色主题">☀</button>
+      <a class="btn" href="resume.pdf" download="何龙-全栈开发工程师.pdf">下载简历 ↓</a>
+    </nav>
+  </header>
+  <main id="top">
+    <article>
+      <section id="intro">
+        <div class="hero">
+          <div class="label"><i class="dot"></i>成都 · 可混合办公 · 寻找新机会</div>
+          <h1>何龙 <small><i>HE LONG</i></small></h1>
+          <h2>前端开发工程师 / 全栈开发工程师 / AI 开发工程师</h2>
+          <p class="summary">7 年开发经验，主用 React、TypeScript 和 Next.js，也做过 Node.js、Python 与小程序开发。参与 3 个海外保险品牌投保站重构与 5 张经销商报表交付，能从页面请求追踪到 Node.js 服务和 SQL 排障。实践中使用 Cursor 做跨仓库排障，用 Agent Skills 组织需求澄清、测试与代码审查流程。</p>
+          <p class="paper">成都 ｜ 159 8450 2217 ｜ 2935842944@qq.com ｜ <a href="https://coder-long.github.io">coder-long.github.io</a></p>
+          <div class="actions">
+            <a class="btn primary" href="#work">查看项目　↘</a>
+            <a class="btn" href="resume.pdf" download="何龙-全栈开发工程师.pdf">下载简历 PDF ↓</a>
+            <a class="btn" href="resume.docx" download="何龙-全栈开发工程师.docx">Word ↓</a>
+          </div>
+          <div class="stats">
+            <span><b>7</b>年开发经验</span>
+            <span><b>3</b>个品牌重构</span>
+            <span><b>5</b>张业务报表</span>
+            <span><b>13</b>个官网模块</span>
+          </div>
+        </div>
+        <div class="art" aria-hidden="true"><canvas id="hero-canvas"></canvas></div>
+      </section>
+
+      <section id="career">
+        <div class="head">
+          <h2><span>01 /</span>工作经历</h2>
+          <small>EXPERIENCE</small>
+        </div>
+        <div class="row">
+          <time>2021.09 — 至今</time>
+          <div>
+            <h3>宁波思艾特科技有限公司</h3>
+            <p>软件开发 · 负责海外保险购买流程、多品牌站点和管理后台的前端开发。近期参与汽车经销商报表迁移，调整 Node.js 报表服务和 Databricks 数据模型。</p>
+          </div>
+        </div>
+        <div class="row">
+          <time>2020.09 — 2021.09</time>
+          <div>
+            <h3>成都禾润软件有限公司</h3>
+            <p>软件开发 · 开发实时数据工作台和 Electron 桌面应用，编写 Express 接口，与 C++ 模块联调。</p>
+          </div>
+        </div>
+        <div class="row">
+          <time>2019.11 — 2020.08</time>
+          <div>
+            <h3>四川柴旭教育科技有限公司</h3>
+            <p>Web 前端开发 · 独立完成蒙氏教育官网 13 个模块的 PC 和移动端页面，封装下拉选择组件。用 Vue 和 Vuex 开发农副产品销售后台，负责路由、组件通信及数据管理。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="work">
+        <div class="head">
+          <h2><span>02 /</span>精选项目</h2>
+          <small>点击卡片查看职责与技术细节 ↗</small>
+        </div>
+        <div class="filters" role="group" aria-label="项目分类"></div>
+        <div class="grid" id="cards">
+          <article class="card" data-group="企业应用" data-shots="report-1 report-2 report-3" data-shot-note="经销商报表界面截图">
+            <div class="preview tone-mint"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><path d="M36 128H266M36 94H266M36 60H266" opacity=".18"/><rect x="43" y="97" width="15" height="31" rx="3" fill="currentColor" opacity=".32"/><rect x="76" y="81" width="15" height="47" rx="3" fill="currentColor" opacity=".32"/><rect x="109" y="88" width="15" height="40" rx="3" fill="currentColor" opacity=".32"/><rect x="142" y="60" width="15" height="68" rx="3" fill="currentColor" opacity=".32"/><rect x="175" y="74" width="15" height="54" rx="3" fill="currentColor" opacity=".32"/><rect x="208" y="53" width="15" height="75" rx="3" fill="currentColor" opacity=".32"/><rect x="241" y="39" width="15" height="89" rx="3" fill="currentColor" opacity=".32"/><path d="M50 91L83 73L116 82L149 52L182 62L215 41L248 30" stroke-width="3"/><circle cx="248" cy="30" r="5" fill="currentColor"/></svg></div>
+            <div class="body">
+              <h3>Infodrive CX · 经销商报表</h3>
+              <p class="stack">Next.js 15 / React 19 / TanStack Table / Databricks</p>
+              <p>2026.09 至今，为亚太汽车主机厂和经销商迁移旧报表。参与交付配件库存、售后工单、销售等 5 张报表，负责筛选、排序、条件样式、导出与分享。</p>
+              <ul>
+                <li>兼容旧书签，从 URL 还原筛选条件。用 Vitest 覆盖筛选标记、表头排序和状态回填。</li>
+                <li>让门店下拉选项与服务端查询遵循同一权限范围，分享时剔除无权限的经销商，限制无权限列排序。</li>
+                <li>沿页面请求、Node.js Serverless 服务和 SQL 定位库存报表查询缺列问题。调整里程与 VIN 清单分页查询，使日期过滤匹配索引。</li>
+                <li>在 Databricks 调整配件清单关联逻辑，按旧报表核对迁移结果。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="海外保险" data-sites="auspost webjet">
+            <div class="preview tone-blue"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><g transform="rotate(-9 148 80)"><rect x="51" y="34" width="166" height="100" rx="10" fill="var(--tint-1)"/><path d="M52 58H216M69 81H147M69 92H128M69 116H100" stroke-width="5"/></g><path d="M211 45L248 59V89Q248 118 211 137Q174 118 174 89V59Z" fill="var(--tint-2)" stroke-width="2"/><path d="M193 88L206 100L230 75" stroke-width="6"/></svg></div>
+            <div class="body">
+              <h3>AusPost / Webjet · 在线投保</h3>
+              <p class="stack">Preact / TypeScript / Zustand / Tailwind CSS</p>
+              <p>参与两站架构设计及重构。封装共用投保组件，保留各品牌的样式和交互，适配移动端。</p>
+              <ul>
+                <li>用 Zustand 管理多步投保状态，配合 React Hook Form 和 Yup 校验表单。在澳大利亚邮政站接入 PayPal SDK，衔接投保与支付。</li>
+                <li>为 Webjet 开发组件库与样式系统，优化 Webpack 5 配置并参与制定代码规范。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="工程化 海外保险" data-sites="travelex">
+            <div class="preview tone-orange"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><g stroke-width="3"><path d="M81 53H219M81 53L150 115L219 53"/><g fill="var(--tint-1)"><rect x="48" y="31" width="66" height="44" rx="8"/><rect x="186" y="31" width="66" height="44" rx="8"/><rect x="117" y="93" width="66" height="44" rx="8"/></g><path d="M69 45L60 53L69 61M93 45L102 53L93 61M208 53L216 61L231 44M135 107L144 115L135 123M151 123H165"/></g></svg></div>
+            <div class="body">
+              <h3>Travelex · 前端工程化</h3>
+              <p class="stack">Nx / Vite / Vitest / Preact</p>
+              <p>参与 Nx 单仓架构设计，搭建 Vite 构建流程。通过 Husky 和 lint-staged 在提交前检查暂存文件。</p>
+              <ul>
+                <li>开发组件库及表单系统，集成日期选择、下拉选择和动画效果，编写 Vitest 单元测试。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="企业应用 海外保险">
+            <div class="preview tone-sky"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><g stroke-width="2"><rect x="45" y="30" width="210" height="100" rx="8"/><path d="M99 30V130M58 50H84M58 66H79M58 82H84M119 55H171M119 81H171M119 107H171"/><g fill="currentColor"><circle cx="222" cy="55" r="7"/><circle cx="201" cy="81" r="7"/><circle cx="222" cy="107" r="7"/></g></g></svg></div>
+            <div class="body">
+              <h3>Panda · 多品牌管理后台</h3>
+              <p class="stack">React / Material UI / SSO</p>
+              <p>开发多站点配置及用户权限功能，支持 Bupa、Budget Direct 和 Kogan Travel 等品牌。</p>
+              <ul>
+                <li>维护单点登录后的管理页面，为运营人员提供不同站点的配置入口。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="海外保险" data-sites="covermore covermore-nz covermore-us airnz bupa kogan blue celebrity medibank easytravel">
+            <div class="preview tone-teal"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><circle cx="150" cy="80" r="48" stroke-width="2.5"/><ellipse cx="150" cy="80" rx="21" ry="48" stroke-width="2"/><path d="M102 80H198M108 58H192M108 102H192" stroke-width="2" opacity=".6"/><g fill="var(--tint-1)"><circle cx="150" cy="30" r="10"/><circle cx="197" cy="100" r="10"/><circle cx="95" cy="113" r="10"/></g><g fill="currentColor"><circle cx="150" cy="30" r="4"/><circle cx="197" cy="100" r="4"/><circle cx="95" cy="113" r="4"/></g></svg></div>
+            <div class="body">
+              <h3>Cover-More · 地区站点与自助门户</h3>
+              <p class="stack">Drupal / Sass / Eleventy / Alpine.js</p>
+              <p>维护澳大利亚、新西兰、美国及合作品牌保险站，负责表单校验、多语言页面与响应式布局。</p>
+              <ul>
+                <li>为 SSP 保单查看、理赔提交和资料修改开发组件。配置 Eleventy 静态生成流程，以 Alpine.js 和 TypeScript 处理交互，优化构建脚本。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="独立项目" data-sites="bearss" data-shots="bearss-2">
+            <div class="preview tone-pink"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><g stroke-width="3"><path fill="var(--tint-1)" d="M82 56H218L229 131H71Z"/><path d="M121 66V51A29 29 0 0 1 179 51V66M126 96L150 82L174 96L150 111Z"/></g></svg></div>
+            <div class="body">
+              <h3>Bearss Store · 独立项目</h3>
+              <p class="stack">React / Redux / React Router 6 / i18n</p>
+              <p>独立负责海外游戏物品商店的全站前端、接口对接和上线后的维护。</p>
+              <ul>
+                <li>使用 Redux 管理应用状态，通过 Axios 对接业务接口，以 i18n 适配多语言内容。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="企业应用">
+            <div class="preview tone-purple"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><path d="M51 85L104 34L154 81L222 40L252 104L154 81L105 128L51 85H154M104 34L105 128L252 104" stroke-width="2" opacity=".65"/><circle cx="51" cy="85" r="12" fill="var(--tint-1)"/><circle cx="104" cy="34" r="12" fill="var(--tint-1)"/><circle cx="154" cy="81" r="22" fill="var(--tint-1)"/><circle cx="222" cy="40" r="12" fill="var(--tint-1)"/><circle cx="252" cy="104" r="12" fill="var(--tint-1)"/><circle cx="105" cy="128" r="12" fill="var(--tint-1)"/><circle cx="51" cy="85" r="5" fill="currentColor"/><circle cx="104" cy="34" r="5" fill="currentColor"/><circle cx="154" cy="81" r="5" fill="currentColor"/><circle cx="222" cy="40" r="5" fill="currentColor"/><circle cx="252" cy="104" r="5" fill="currentColor"/><circle cx="105" cy="128" r="5" fill="currentColor"/></svg></div>
+            <div class="body">
+              <h3>实时数据工作台与桌面端</h3>
+              <p class="stack">Electron / Express / WebSocket / AntV G6</p>
+              <p>通过 WebSocket 接入实时数据，用 AntV G6 展示关系和流程，用 ECharts 展示统计结果。</p>
+              <ul>
+                <li>在 Electron 中实现本地文件读写、PDF 与 Word 预览，使用 Node.js 和 Express 编写配套接口。</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="card" data-group="品牌网站" data-sites="cetaphil">
+            <div class="preview tone-sand"><svg aria-hidden="true" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="268" height="140" rx="12" fill="var(--preview-inner)" stroke-opacity=".35"/><rect x="48" y="32" width="150" height="96" rx="8" stroke-width="2.5"/><path d="M48 52H198M66 42H78M90 42H102" stroke-width="2" opacity=".7"/><rect x="62" y="64" width="42" height="50" rx="4" fill="currentColor" opacity=".22"/><rect x="112" y="64" width="42" height="50" rx="4" fill="currentColor" opacity=".22"/><rect x="161" y="64" width="24" height="50" rx="4" fill="currentColor" opacity=".12"/><rect x="220" y="52" width="42" height="78" rx="8" fill="var(--tint-1)" stroke-width="2.5"/><path d="M234 68H248M232 82H250M232 94H244" stroke-width="3"/><circle cx="241" cy="119" r="3" fill="currentColor"/></svg></div>
+            <div class="body">
+              <h3>Stayfree / 丝塔芙 · 品牌网站</h3>
+              <p class="stack">Drupal / SCSS / Swiper</p>
+              <p>负责 Stayfree 印度电商站和丝塔芙中国官网的页面实现。</p>
+              <ul>
+                <li>在 Drupal 主题中实现页面样式和轮播交互，分别使用 React、Next.js 与 jQuery、Bootstrap 技术栈。</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="skills">
+        <div class="head">
+          <h2><span>03 /</span>技术能力</h2>
+          <small>TECH STACK</small>
+        </div>
+        <div class="grid">
+          <div class="stack-card">
+            <h3>前端开发与组件复用</h3>
+            <p>主用 React、Next.js 和 TypeScript，也用 Vue 和 Vuex 开发过销售后台。用 Preact 封装投保组件，通过 Tailwind CSS 适配不同品牌和移动端布局，用 Taro 开发过微信小程序。</p>
+          </div>
+          <div class="stack-card">
+            <h3>表单、状态与支付</h3>
+            <p>用 Zustand 管理多步投保状态，配合 React Hook Form 和 Yup 校验表单。在澳大利亚邮政站接入 PayPal SDK，衔接投保与支付流程。</p>
+          </div>
+          <div class="stack-card">
+            <h3>报表与数据可视化</h3>
+            <p>使用 TanStack Table 和 Query 实现报表筛选、排序与分页，通过 URL 恢复筛选条件。用 ECharts 展示统计趋势，用 AntV G6 绘制关系图。</p>
+          </div>
+          <div class="stack-card">
+            <h3>服务端与数据排障</h3>
+            <p>从页面请求追踪到 Node.js Serverless 服务和 SQL，定位报表超时原因。调整分页查询以匹配日期索引，在 Databricks 核对新旧报表结果。也会用 Express、MongoDB 和 Python / Django 编写服务端接口。</p>
+          </div>
+          <div class="stack-card">
+            <h3>桌面应用与实时通信</h3>
+            <p>用 Electron 实现本地文件读写和 PDF、Word 预览，编写 Express 接口并与 C++ 模块联调。通过 WebSocket 为业务工作台接入实时数据。</p>
+          </div>
+          <div class="stack-card">
+            <h3>工程化与自动化测试</h3>
+            <p>参与 Nx 单仓架构设计，搭建 Vite 构建流程，优化 Webpack 5 配置。用 Husky 和 lint-staged 执行提交检查，用 Vitest 验证排序和筛选状态回填。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="ai">
+        <div class="head">
+          <h2><span>04 /</span>AI 辅助开发与技术写作</h2>
+          <small>AI PRACTICE</small>
+        </div>
+        <div class="grid two">
+          <div class="stack-card">
+            <h3>Cursor 辅助跨仓库排障</h3>
+            <p>工作中使用 Cursor 辅助跨仓库排障：沿前端请求查找服务端实现，再通过页面操作、接口返回、SQL 结果和自动化测试验证 AI 给出的修改。</p>
+          </div>
+          <div class="stack-card">
+            <h3>Agent Skills 工程化实践</h3>
+            <p>在个人博客撰写<a href="https://coder-long.github.io/2026/12/17/mattpocock-skills使用指南/">《Matt Pocock 的 Agent Skills 使用指南》</a>，用博客功能示例说明如何澄清需求、拆分任务、编写测试和审查变更。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="education">
+        <div class="head">
+          <h2><span>05 /</span>教育背景</h2>
+          <small>EDUCATION</small>
+        </div>
+        <div class="row">
+          <time>2023.03 — 2025.07</time>
+          <div>四川师范大学 · 计算机科学与技术 · 本科（在职）</div>
+        </div>
+        <div class="row">
+          <time>2017.09 — 2020.06</time>
+          <div>四川农业大学 · 计算机信息管理 · 专科</div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div class="head">
+          <h2><span>06 /</span>联系我</h2>
+          <small>GET IN TOUCH</small>
+        </div>
+        <div class="contact">
+          <a class="btn primary" href="mailto:2935842944@qq.com">2935842944@qq.com ↗</a>
+          <a class="btn" href="tel:+8615984502217">159 8450 2217 ↗</a>
+          <a class="btn" href="https://coder-long.github.io">个人博客 ↗</a>
+          <a class="btn" href="https://github.com/coder-long">GitHub ↗</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <footer>何龙 · 成都<a href="#intro">返回顶部 ↑</a></footer>
+  <dialog aria-labelledby="title">
+    <div class="bar"><button type="button" class="close" aria-label="关闭">×</button></div>
+    <div class="content"></div>
+  </dialog>
+</body>
+</html>

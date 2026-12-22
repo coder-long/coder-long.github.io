@@ -1,32 +1,25 @@
 (function () {
+  const footer = document.querySelector('.footer_custom_text');
+  if (!footer) return;
 
-  // dayjs使用duration 插件
-  dayjs.extend(dayjs_plugin_duration);
+  const start = new Date(2022, 5, 15).getTime();
+  let timer;
 
-  let baseTime = '6/15/2022',
-    format = 'M/DD/YYYY HH:mm:ss',
-    diffTime = dayjs().diff(dayjs(new Date(baseTime), format), 'second'),
-    duration = dayjs.duration(diffTime, 'second'); // 转换为 dayjs 的 duration 对象
+  function render() {
+    const elapsed = Math.floor((Date.now() - start) / 1000);
+    const days = Math.floor(elapsed / 86400);
+    const hours = Math.floor(elapsed / 3600) % 24;
+    const minutes = Math.floor(elapsed / 60) % 60;
+    footer.textContent = `已运行 ${Math.floor(days / 365)} 年 ${days % 365} 天 ${hours} 时 ${minutes} 分 ${elapsed % 60} 秒`;
+  }
 
-  // let duration——day = dayjs.duration(diff, 'day');
+  function sync() {
+    clearInterval(timer);
+    if (document.hidden) return;
+    render();
+    timer = setInterval(render, 1000);
+  }
 
-
-  setInterval(() => {
-    diffTime = dayjs().diff(dayjs(new Date(baseTime), format), 'second');
-    duration = dayjs.duration(diffTime, 'second');
-
-    let years = Math.floor(duration.asYears()); // 计算年份
-    let days = Math.floor(duration.asDays() % 365); // 计算天数
-
-    $('.footer_custom_text').text(`
-    已运行
-    ${years || 0} 年
-    ${days || 0} 天
-    ${duration.hours() || 0} 时
-    ${duration.minutes() || 0} 分
-    ${duration.seconds() || 0} 秒
-    `);
-
-  }, 1000);
-
+  document.addEventListener('visibilitychange', sync);
+  sync();
 })();

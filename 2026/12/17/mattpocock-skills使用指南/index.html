@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用 | Coder Long</title><meta name="author" content="Coder Long"><meta name="copyright" content="Coder Long"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Matt Pocock 的 skills 仓库：27 个给真正工程师用的 Agent Skills。本文讲清安装、初始化、推荐流程和每个技能的用法，帮你把 Claude Code、Codex 等 agent 用成可组合的工程流程，而不是 vibe coding。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="mattpocock&#x2F;skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用">
+<meta property="og:url" content="https://coder-long.github.io/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html">
+<meta property="og:site_name" content="Coder Long">
+<meta property="og:description" content="Matt Pocock 的 skills 仓库：27 个给真正工程师用的 Agent Skills。本文讲清安装、初始化、推荐流程和每个技能的用法，帮你把 Claude Code、Codex 等 agent 用成可组合的工程流程，而不是 vibe coding。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://coder-long.github.io/img/posts/mattpocock-skills.webp">
+<meta property="article:published_time" content="2026-12-17T09:33:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T09:55:26.613Z">
+<meta property="article:author" content="Coder Long">
+<meta property="article:tag" content="AI编程">
+<meta property="article:tag" content="Agent Skills">
+<meta property="article:tag" content="Claude Code">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://coder-long.github.io/img/posts/mattpocock-skills.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用",
+  "url": "https://coder-long.github.io/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/",
+  "image": "https://coder-long.github.io/img/posts/mattpocock-skills.webp",
+  "datePublished": "2026-12-17T09:33:00.000Z",
+  "dateModified": "2026-12-17T09:55:26.613Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Coder Long",
+      "url": "https://coder-long.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/cat.webp"><link rel="canonical" href="https://coder-long.github.io/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a41699774b2d3b5a7b9bac6f0ecf7390";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+btf.addGlobalFn('pjaxComplete', () => {
+  _hmt.push(['_trackPageview',window.location.pathname])
+}, 'baidu_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/lib/duotone-sea.css"><link rel="stylesheet" href="/css/iconfont/iconfont.css"><link rel="stylesheet" href="/css/styles/style.min.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">15</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">12</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/posts/mattpocock-skills.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Coder Long</span></a><a class="nav-page-title" href="/"><span class="site-name">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-17T09:33:00.000Z" title="发表于 2026-12-17 17:33:00">2026-12-17</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-17T09:55:26.613Z" title="更新于 2026-12-17 17:55:26">2026-12-17</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">12291</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>47 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>仓库地址：<a target="_blank" rel="noopener" href="https://github.com/mattpocock/skills">https://github.com/mattpocock/skills</a></p>
+<p>用 AI 写代码最容易遇到的四个问题：agent 做出来的不是你想要的、说一大堆废话、代码跑不通、最后堆成一团泥。Matt Pocock 的 <a target="_blank" rel="noopener" href="https://github.com/mattpocock/skills">skills</a> 仓库就是针对这四个问题给出的解法。它的口号是 <strong>“Skills for Real Engineers”</strong>——不是 vibe coding，而是把几十年软件工程经验压缩成一组小而可组合的技能（skill），让 Claude Code、Codex、Copilot 这类 coding agent 按 disciplined 的流程干活。</p>
+<p>这篇文章分三部分：先讲<strong>怎么安装和初始化</strong>，再讲<strong>整套技能的全景图和推荐流程</strong>，最后把<strong>27 个技能逐个拆开</strong>，说清楚每个是什么、什么时候用、怎么用、背后做了什么。</p>
+<h2 id="一、这套技能解决什么问题"><a href="#一、这套技能解决什么问题" class="headerlink" title="一、这套技能解决什么问题"></a>一、这套技能解决什么问题</h2><p>README 里把常见的失败模式归成了四类，每一类对应一个（或一组）技能：</p>
+<table>
+<thead>
+<tr>
+<th>失败模式</th>
+<th>根因</th>
+<th>对应的技能</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agent 做的不是我想要的</td>
+<td>你和 agent 之间有沟通鸿沟</td>
+<td><code>/grill-me</code>、<code>/grill-with-docs</code></td>
+</tr>
+<tr>
+<td>Agent 太啰嗦</td>
+<td>它不懂项目里的术语，用 20 个词说 1 个词的事</td>
+<td><code>/grill-with-docs</code>（内置 <code>GLOSSARY.md</code>）</td>
+</tr>
+<tr>
+<td>代码跑不通</td>
+<td>缺少反馈回路</td>
+<td><code>/tdd</code>、<code>/diagnosing-bugs</code></td>
+</tr>
+<tr>
+<td>代码堆成一团泥</td>
+<td>加速开发的同时也加速了熵增</td>
+<td><code>/to-spec</code>、<code>/improve-codebase-architecture</code>、<code>/codebase-design</code></td>
+</tr>
+</tbody></table>
+<p>和 GSD、BMAD、Spec-Kit 这类”接管整个流程”的框架不同，这套技能的设计原则是<strong>小、容易改、可组合</strong>，不夺走你的控制权。每个 SKILL.md 就是一个 Markdown 文件，你完全可以打开来改成自己的版本。</p>
+<h2 id="二、安装：30-秒搞定"><a href="#二、安装：30-秒搞定" class="headerlink" title="二、安装：30 秒搞定"></a>二、安装：30 秒搞定</h2><h3 id="1-选择安装方式"><a href="#1-选择安装方式" class="headerlink" title="1. 选择安装方式"></a>1. 选择安装方式</h3><p>安装方式分两类，<strong>每个 agent 只选一种</strong>，两种都装会让每个技能出现两份：</p>
+<ul>
+<li><strong>插件（plugin）</strong>：自动更新。</li>
+<li><strong><a target="_blank" rel="noopener" href="https://skills.sh/mattpocock/skills">skills.sh</a></strong>：把可编辑的文件复制到你的项目里，需要手动更新。</li>
+</ul>
+<p>各 agent 的安装命令如下（来自仓库 README）：</p>
+<p><strong>Claude Code</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">claude plugin install mattpocock-skills@claude-plugins-official<br></code></pre></td></tr></table></figure>
+
+<p>默认自动更新。</p>
+<p><strong>Codex</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">codex plugin marketplace add mattpocock/skills<br>codex plugin add mattpocock-skills@mattpocock<br></code></pre></td></tr></table></figure>
+
+<p>每次启动时自动更新。</p>
+<p><strong>GitHub Copilot（CLI 和 VS Code）</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">copilot plugin marketplace add mattpocock/skills<br>copilot plugin install mattpocock-skills@mattpocock<br></code></pre></td></tr></table></figure>
+
+<p>然后在 <code>~/.copilot/settings.json</code> 里加一段：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs json"><span class="hljs-punctuation">&#123;</span><br>  <span class="hljs-attr">&quot;extraKnownMarketplaces&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span><br>    <span class="hljs-attr">&quot;mattpocock&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">&#123;</span> <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;github&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;repo&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;mattpocock/skills&quot;</span> <span class="hljs-punctuation">&#125;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;autoUpdate&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span> <span class="hljs-punctuation">&#125;</span><br>  <span class="hljs-punctuation">&#125;</span><br><span class="hljs-punctuation">&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>在 VS Code 里也可以执行 <strong>Chat: Install Plugin From Source</strong>，输入 <code>https://github.com/mattpocock/skills</code>，每天自动更新。</p>
+<p><strong>Gemini CLI（手动更新）</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">gemini skills install https://github.com/mattpocock/skills.git --path skills/engineering<br>gemini skills install https://github.com/mattpocock/skills.git --path skills/productivity<br></code></pre></td></tr></table></figure>
+
+<p>更新就是重新跑一遍这两条命令。</p>
+<p><strong>其他 agent，或者想要可编辑的文件</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx skills@latest add mattpocock/skills -a &lt;agent&gt;<br><span class="hljs-comment"># -a 可以是 cursor、opencode、devin、windsurf、amp、pi；省略 -a 会让你自己选</span><br></code></pre></td></tr></table></figure>
+
+<p>安装器问你要装哪些技能时，<strong>一定要勾上 <code>setup-matt-pocock-skills</code></strong>。之后用 <code>npx skills@latest update</code> 更新，新技能则需要重新跑一次 <code>add</code>。</p>
+<p>如果想把某个技能<strong>固定在某次提交的版本</strong>，把安装器版本和完整 SHA 都写上：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx skills@1.10.1 add https://github.com/mattpocock/skills/tree/&lt;full-sha&gt;/skills/engineering/domain-modeling --copy<br></code></pre></td></tr></table></figure>
+
+<p><code>skills-lock.json</code> 会记录它来自哪次提交。</p>
+<h3 id="2-运行-setup-matt-pocock-skills"><a href="#2-运行-setup-matt-pocock-skills" class="headerlink" title="2. 运行 /setup-matt-pocock-skills"></a>2. 运行 <code>/setup-matt-pocock-skills</code></h3><p>装好之后，<strong>每个仓库运行一次</strong> <code>/setup-matt-pocock-skills</code>。它是其他工程技能的前置条件，会问你三件事：</p>
+<ol>
+<li><strong>用哪个 issue tracker</strong>：GitHub（通过 <code>gh</code>）、GitLab（通过 <code>glab</code>）、本地 Markdown 文件（放在 <code>.scratch/</code> 下），或者你用一段话描述的其他工具（Jira、Linear 等）。</li>
+<li><strong>分诊标签叫什么</strong>：默认是五个标签 <code>needs-triage</code>、<code>needs-info</code>、<code>ready-for-agent</code>、<code>ready-for-human</code>、<code>wontfix</code>，标签名和角色名一致。如果你的 tracker 已经在用别的名字（比如 <code>bug:triage</code>），可以覆盖。</li>
+<li><strong>文档放哪里</strong>：默认是”单上下文”布局，<code>GLOSSARY.md</code> 和 <code>docs/adr/</code> 都在仓库根目录；只有当仓库里有多个限界上下文（bounded context）时才会用 <code>GLOSSARY-MAP.md</code> 的多上下文布局。</li>
+</ol>
+<p>跑完后它会生成 <code>docs/agents/issue-tracker.md</code>、<code>docs/agents/triage-labels.md</code>、<code>docs/agents/domain.md</code>，并在 <code>AGENTS.md</code> 或 <code>CLAUDE.md</code> 里加一个 <code>## Agent skills</code> 区块（有哪个就改哪个，不会新建另一个）。之后想换 tracker，直接改这些文件或者重跑一次即可。</p>
+<h2 id="三、理解这套技能的钥匙：两种调用方式"><a href="#三、理解这套技能的钥匙：两种调用方式" class="headerlink" title="三、理解这套技能的钥匙：两种调用方式"></a>三、理解这套技能的钥匙：两种调用方式</h2><p>README 把技能按<strong>谁能调用</strong>分成两类，这是理解整个仓库最重要的一点：</p>
+<ul>
+<li><strong>User-invoked（用户调用）</strong>：只能由你输入斜杠命令触发，比如 <code>/grill-me</code>。它们的工作是<strong>编排</strong>流程。在 SKILL.md 里通过 <code>disable-model-invocation: true</code> 标记。</li>
+<li><strong>Model-invoked（模型调用）</strong>：你既可以手动调用，agent 在任务匹配时也会<strong>自动</strong>去拿。它们保存的是可复用的”纪律”，比如 <code>/tdd</code>、<code>/code-review</code>。</li>
+</ul>
+<p>规则是：<strong>用户调用的技能可以调用模型调用的技能，但绝不会调用另一个用户调用的技能</strong>。所以你会看到 <code>/grill-with-docs</code> 的全部内容只有一句话——“调用 <code>grilling</code> 和 <code>domain-modeling</code> 两个技能”。它是个薄薄的包装。</p>
+<p>仓库分两个目录：</p>
+<ul>
+<li><code>skills/engineering/</code>：日常代码工作，20 个技能。</li>
+<li><code>skills/productivity/</code>：通用工作流，不限于代码，7 个技能。</li>
+</ul>
+<p>另外仓库里还有 <code>skills/in-progress/</code> 和 <code>skills/misc/</code> 两个目录，里面是实验性或零散的技能，不在 README 的正式参考列表里，本文不展开。</p>
+<h2 id="四、全景图：主流程、三个入口和底层词汇"><a href="#四、全景图：主流程、三个入口和底层词汇" class="headerlink" title="四、全景图：主流程、三个入口和底层词汇"></a>四、全景图：主流程、三个入口和底层词汇</h2><p><code>/ask-matt</code> 是一个路由技能，专门回答”我现在该用哪个技能”。它把整个仓库画成了一张地图：<strong>一条主流程、三个入口（on-ramp）、一个代码库健康区、一层底层词汇，再加一些独立技能</strong>。</p>
+<h3 id="主流程：从想法到上线"><a href="#主流程：从想法到上线" class="headerlink" title="主流程：从想法到上线"></a>主流程：从想法到上线</h3><p>这是大多数工作要走的路线。</p>
+<ol>
+<li><p><strong><code>/grill-with-docs</code></strong>：用”拷问式”访谈把想法磨尖。只要你在<strong>工作目录</strong>里，就从它开始，因为它是有状态的，会把学到的东西写进 <code>GLOSSARY.md</code> 和 ADR。没有工作目录（比如打磨一篇文章）就用 <code>/grill-me</code>。</p>
+</li>
+<li><p><strong>分支：所有问题都能在对话里解决吗？</strong> 如果某个问题需要跑起来才能回答（状态模型、业务逻辑、必须看到的 UI），就绕道做原型：先 <code>/handoff</code> 导出上下文，开一个新会话用 <code>/prototype</code> 写一次性代码，再 <code>/handoff</code> 带回结论。</p>
+</li>
+<li><p><strong>分支：这是多会话的活吗？</strong></p>
+<ul>
+<li><strong>是</strong> → <code>/to-spec</code> 把对话变成规格，<code>/to-tickets</code> 拆成一串”曳光弹”式的任务单，每张任务单声明它被哪些任务阻塞。然后二选一：每张任务单单独 <code>/implement</code>，<strong>每做完一张就 <code>/clear</code></strong>；或者用 <code>/implement-spec</code> 一次性把整个规格跑完，它会并行派发子 agent。</li>
+<li><strong>否</strong> → 直接在当前会话 <code>/implement</code>。</li>
+</ul>
+<p>不管哪条路，代码都是通过 <code>/tdd</code>（一次一个红-绿切片）写出来的，最后用 <code>/code-review</code> 从”规范”和”规格”两个轴审查 diff。提 PR 时，<code>/pr</code> 负责 PR 正文。</p>
+</li>
+<li><p><strong><code>/retro</code></strong> 收尾：回顾这次会话，提出对 agent <strong>环境</strong>的改进建议——导航指针、自动检查、编码规范、工具——让下一次构建从更好的环境出发。</p>
+</li>
+</ol>
+<p><strong>上下文卫生</strong>是这里的关键纪律：第 1 到第 3 步（拷问、规格、任务单）要<strong>在同一个不间断的上下文窗口里</strong>完成，不要中途 compact 或 clear，因为它们都建立在同一套思考上。每张任务单的 <code>/implement</code> 则从全新上下文开始。这个纪律的上限是所谓的 <strong>smart zone</strong>（约 150k token），模型在这个窗口内还能保持敏锐推理；如果还没到 <code>/to-tickets</code> 就快撑满了，在最近的阶段边界 <code>/compact</code> 一次再继续。</p>
+<h3 id="三个入口（on-ramps）"><a href="#三个入口（on-ramps）" class="headerlink" title="三个入口（on-ramps）"></a>三个入口（on-ramps）</h3><p>一个产生工作的起点，最后汇入主流程：</p>
+<ul>
+<li><strong>Bug 和需求堆积</strong> → <code>/triage</code>。它把 issue 推过一遍分诊状态机，产出 agent 可直接执行的 issue，之后交给 <code>/implement</code>。注意：<strong>只分诊不是你创建的 issue</strong>（bug 报告、外部需求），<code>/to-tickets</code> 产出的任务单本身就是 agent-ready 的，不需要再分诊。</li>
+<li><strong>东西坏了</strong> → <code>/diagnosing-bugs</code>。处理疑难 bug、偶发 flake、两个已知正常状态之间的回归。它坚持先建一个<strong>紧张的反馈回路</strong>（一条已经能在这个 bug 上变红的命令），再用回归测试修复。修完后在同一会话里跑 <code>/retro</code>。</li>
+<li><strong>庞大而模糊的工程</strong>（新项目或一个会话装不下的大功能） → <code>/wayfinder</code>。这是整个仓库里认知负担最重的流程：在 issue tracker 上画一张<strong>决策地图</strong>，一次解决一个决策，产出的是<strong>决策而不是交付物</strong>，直到迷雾散去。地图清晰后它<strong>交接而不是自己动手</strong>，在 <code>/to-spec</code> 处汇入主流程。不要把地图直接接到 <code>/implement</code>，那会跳过”把决策坍缩成计划”的一步。</li>
+</ul>
+<h3 id="代码库健康"><a href="#代码库健康" class="headerlink" title="代码库健康"></a>代码库健康</h3><ul>
+<li><strong><code>/improve-codebase-architecture</code></strong>：有空闲时就跑一次，扫描代码库里”可以加深（deepening）的模块”，给你一份候选清单。挑中一个就产生了一个想法，可以带进主流程的 <code>/grill-with-docs</code>。它是调查，不是救援。README 建议每隔几天跑一次。</li>
+</ul>
+<h3 id="底层词汇"><a href="#底层词汇" class="headerlink" title="底层词汇"></a>底层词汇</h3><p>两个模型调用的参考技能，各自是一套词汇的唯一来源：</p>
+<ul>
+<li><strong><code>/domain-modeling</code></strong>：项目<strong>领域</strong>的语言。挑战模糊的术语、解决一个词干三份活的情况、把难以逆转的决策记成 ADR。它是 <code>/grill-with-docs</code> 背后的纪律。</li>
+<li><strong><code>/codebase-design</code></strong>：<strong>深模块</strong>的词汇（module、interface、depth、seam、adapter、leverage、locality），用来设计模块的形状：小接口后面藏大量行为。<code>/tdd</code> 和 <code>/improve-codebase-architecture</code> 都讲这套话。</li>
+</ul>
+<h2 id="五、27-个技能逐个详解"><a href="#五、27-个技能逐个详解" class="headerlink" title="五、27 个技能逐个详解"></a>五、27 个技能逐个详解</h2><p>下面按用途分组。每个技能给出：是什么、什么时候用、怎么用、背后做了什么。</p>
+<h3 id="1-入口与配置"><a href="#1-入口与配置" class="headerlink" title="1. 入口与配置"></a>1. 入口与配置</h3><h4 id="setup-matt-pocock-skills（用户调用）"><a href="#setup-matt-pocock-skills（用户调用）" class="headerlink" title="/setup-matt-pocock-skills（用户调用）"></a><code>/setup-matt-pocock-skills</code>（用户调用）</h4><p>见上文第二节。每个仓库第一次用工程技能之前跑一次。它是提示驱动而不是固定脚本：先探索仓库（<code>git remote</code>、已有的 <code>AGENTS.md</code>&#x2F;<code>CLAUDE.md</code>、<code>GLOSSARY.md</code>、<code>docs/adr/</code>、<code>.scratch/</code>、是否装了 <code>triage</code>、有几个限界上下文），再把发现摆给你确认，最后写文件。</p>
+<h4 id="ask-matt（用户调用）"><a href="#ask-matt（用户调用）" class="headerlink" title="/ask-matt（用户调用）"></a><code>/ask-matt</code>（用户调用）</h4><p>一个路由器。不知道下一步该用哪个技能时，直接问它，比如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/ask-matt 我有一个大概的功能想法，但一个会话估计做不完，该从哪开始？<br></code></pre></td></tr></table></figure>
+
+<p>它会按上面的地图给出路线。它自己也说：”你不可能记住每个技能，所以问。”而且它要求在推荐某一步可以跳过之前，先读那个技能的 SKILL.md。</p>
+<h3 id="2-把想法想清楚：Grilling-家族"><a href="#2-把想法想清楚：Grilling-家族" class="headerlink" title="2. 把想法想清楚：Grilling 家族"></a>2. 把想法想清楚：Grilling 家族</h3><h4 id="grilling（模型调用）"><a href="#grilling（模型调用）" class="headerlink" title="/grilling（模型调用）"></a><code>/grilling</code>（模型调用）</h4><p>整个仓库的<strong>访谈原语</strong>，也是最受欢迎的能力。它的规则：</p>
+<ul>
+<li>把设计画成一棵<strong>决策树</strong>，每个决策分叉出挂在它下面的决策。</li>
+<li>按<strong>轮次（round）<strong>工作。每一轮问的是</strong>前沿（frontier）</strong>——所有前置决策都已确定、现在就能问的问题。一轮把所有问题编号列出，每个问题附上<strong>推荐答案</strong>，然后等你回答再进下一轮。</li>
+<li>问题措辞让”是”就等于接受推荐答案。</li>
+<li>**找事实是 agent 的工作，做决定是你的工作。**凡是能从环境里查到的（文件、工具），它派子 agent 去查，不会拿来问你。</li>
+<li>前沿为空时才算结束：每个分支都走过、每个事实都查过、没有默默假设。</li>
+</ul>
+<p>一轮提问长这样：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs text">❓ Q1 - 问题标题：问题描述，可以包含多个选项<br>➡️ 我的推荐答案<br>---<br>❓ Q2 - 问题标题：...<br>➡️ 我的推荐答案<br></code></pre></td></tr></table></figure>
+
+<p><code>/grill-me</code>、<code>/grill-with-docs</code> 是它的两个命名入口，<code>/triage</code>、<code>/wayfinder</code>、<code>/improve-codebase-architecture</code> 内部也都在用它。</p>
+<h4 id="grill-me（用户调用）"><a href="#grill-me（用户调用）" class="headerlink" title="/grill-me（用户调用）"></a><code>/grill-me</code>（用户调用）</h4><p><strong>无状态</strong>版的拷问：不保存任何东西，不建 <code>GLOSSARY.md</code>。用于<strong>不在工作目录里</strong>的场景：打磨一个计划、一个设计、一篇文章。用法最简单：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/grill-me 我想给博客加一个系列文章的导航功能<br></code></pre></td></tr></table></figure>
+
+<h4 id="grill-with-docs（用户调用）"><a href="#grill-with-docs（用户调用）" class="headerlink" title="/grill-with-docs（用户调用）"></a><code>/grill-with-docs</code>（用户调用）</h4><p>同样强度的拷问，但有状态：边问边把术语写进 <code>GLOSSARY.md</code>，把难以逆转的决策写成 ADR。README 称这可能是”整个仓库里最酷的技术”——共享语言让 agent 用一个词代替二十个词，变量、函数、文件命名一致，agent 导航代码库更容易，思考时花的 token 也更少。</p>
+<p><strong>只要你在工作目录里，就用它而不是 <code>/grill-me</code>。</strong> 它是严格更优的选择，因为它留下了一条纸面轨迹。</p>
+<h4 id="domain-modeling（模型调用）"><a href="#domain-modeling（模型调用）" class="headerlink" title="/domain-modeling（模型调用）"></a><code>/domain-modeling</code>（模型调用）</h4><p><code>/grill-with-docs</code> 背后的纪律，也可以单独用。当讨论代码库术语、写或改 <code>GLOSSARY.md</code>、记录或修改 ADR 时触发。它做的事：</p>
+<ul>
+<li><strong>对照术语表挑战</strong>：你用的词和 <code>GLOSSARY.md</code> 冲突时立刻指出。</li>
+<li><strong>磨尖模糊语言</strong>：”你说的 account 是 Customer 还是 User？这是两个东西。”</li>
+<li><strong>用具体场景压测</strong>：编一些边缘场景逼你说清概念边界。</li>
+<li><strong>和代码交叉验证</strong>：你说支持部分取消，但代码取消的是整个 Order，哪个对？</li>
+<li><strong>当场更新 <code>GLOSSARY.md</code></strong>，不攒着。术语表里不写任何实现细节。</li>
+<li><strong>谨慎地提议 ADR</strong>，只在三个条件同时满足时：难以逆转、没有上下文会让人困惑、是真实权衡的结果。缺一个就不写。</li>
+</ul>
+<p>文件布局：单上下文是根目录 <code>GLOSSARY.md</code> + <code>docs/adr/0001-xxx.md</code>；多上下文用 <code>GLOSSARY-MAP.md</code> 指向各上下文自己的 <code>GLOSSARY.md</code>。文件都是懒创建的，有内容才建。</p>
+<h3 id="3-从对话到规格和任务单"><a href="#3-从对话到规格和任务单" class="headerlink" title="3. 从对话到规格和任务单"></a>3. 从对话到规格和任务单</h3><h4 id="to-spec（用户调用）"><a href="#to-spec（用户调用）" class="headerlink" title="/to-spec（用户调用）"></a><code>/to-spec</code>（用户调用）</h4><p>把<strong>当前对话</strong>变成一份规格，发布到 issue tracker，并打上 <code>ready-for-agent</code> 标签。<strong>不再访谈</strong>，只综合已经讨论过的内容。如果 tracker 配置没提供，它会提醒你先跑 <code>/setup-matt-pocock-skills</code>。</p>
+<p>用法：在一轮 <code>/grill-with-docs</code> 之后直接 <code>/to-spec</code>。它会：</p>
+<ol>
+<li>探索仓库，全程用术语表的词汇，遵守相关 ADR。</li>
+<li>草拟测试的<strong>接缝（seam）</strong>——优先复用已有接缝，用尽可能高的接缝，接缝越少越好，理想是一个。<strong>和你确认接缝是否符合预期。</strong></li>
+<li>按模板写规格并发布。</li>
+</ol>
+<p>规格模板包含：Problem Statement、Solution、User Stories（很长的编号列表，格式 “As an actor, I want a feature, so that benefit”）、Implementation Decisions、Testing Decisions、Out of Scope、Further Notes。<strong>不写具体文件路径和代码片段</strong>，因为很快会过时；唯一例外是原型产出的、比文字更精确表达决策的片段（状态机、reducer、schema）。</p>
+<h4 id="to-tickets（用户调用）"><a href="#to-tickets（用户调用）" class="headerlink" title="/to-tickets（用户调用）"></a><code>/to-tickets</code>（用户调用）</h4><p>把一份计划、规格或对话拆成一组<strong>任务单</strong>，每张是一颗<strong>曳光弹（tracer bullet）</strong>：纵向切过所有层（schema、API、UI、测试）的窄而完整的路径，完成后可以独立演示，大小要能塞进一个全新的上下文窗口。任何预重构（prefactoring）先做——“先让改动变容易，再做出容易的改动”。</p>
+<p>每张任务单声明它的<strong>阻塞边</strong>：哪些任务单必须先完成。用法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/to-tickets #42<br></code></pre></td></tr></table></figure>
+
+<p>它会先给你一份编号列表，每张显示标题、被谁阻塞、交付什么，然后问你：粒度合适吗？阻塞关系对吗？要不要合并或拆分？确认后才发布。</p>
+<p>发布形态取决于 tracker：本地文件写到 <code>.scratch/&lt;feature&gt;/issues/&lt;NN&gt;-&lt;slug&gt;.md</code>，按依赖顺序编号，阻塞者在前；真 tracker 则按依赖顺序一张张建 issue，用平台原生的阻塞关系，并打上 <code>ready-for-agent</code>。之后按<strong>前沿</strong>工作：任何阻塞项都已完成的任务单都可以拿。</p>
+<p>一个重要例外是<strong>大规模重构</strong>（改一个列名，波及上千个调用点）：不要硬塞进曳光弹，改用 <strong>expand–contract</strong>——先在旧形式旁边加新形式（expand），再按批次迁移调用点（每批一张任务单，都阻塞于 expand），最后删除旧形式（contract，阻塞于所有迁移批次）。</p>
+<h3 id="4-实现：写代码、审查、提-PR"><a href="#4-实现：写代码、审查、提-PR" class="headerlink" title="4. 实现：写代码、审查、提 PR"></a>4. 实现：写代码、审查、提 PR</h3><h4 id="implement（用户调用）"><a href="#implement（用户调用）" class="headerlink" title="/implement（用户调用）"></a><code>/implement</code>（用户调用）</h4><p>按规格或任务单实现一个工作项。用法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/implement #43<br></code></pre></td></tr></table></figure>
+
+<p>它会先从 tracker 拉取任务单（和它的规格），<strong>先说出标题再动手</strong>；引用有歧义就问你。然后在<strong>预先约定好的接缝</strong>上调用 <code>/tdd</code> 构建，期间定期跑类型检查和单个测试文件，最后跑一次完整测试套件。做完提交到当前分支，再调用 <code>/code-review</code> 审查本次会话的所有提交，修复也提交在上面。</p>
+<p>每张任务单用一次 <code>/implement</code>，中间 <code>/clear</code>。本地 tracker 下就是 <code>.scratch/&lt;feature&gt;/issues/</code> 下一个文件一张任务单，按阻塞顺序手动推进。</p>
+<h4 id="implement-spec（用户调用）"><a href="#implement-spec（用户调用）" class="headerlink" title="/implement-spec（用户调用）"></a><code>/implement-spec</code>（用户调用）</h4><p>一次跑完整个规格，落在<strong>一条集成分支</strong>上。它把任务单看作<strong>任务图</strong>，而不是步骤列表，所以永远有一个可以拿的<strong>前沿</strong>。所有动手工作（包括调试）都<strong>委派给子 agent</strong>，每个子 agent 从全新上下文启动，子 agent 之间主要靠<strong>上下文指针</strong>（指向规格、任务单、研究笔记、提交）沟通，不重复信息。</p>
+<p>步骤：读规格和任务单 → 可选派一个探索子 agent 做调研并存笔记 → 建集成分支 → 每张任务单一个实现子 agent，各自在自己的 worktree 和分支上，用 <code>/tdd</code> 构建，完成前把集成分支合进来 → 每完成一个就由合并子 agent 合入集成分支 → 前沿变了就继续派发 → 全部完成后对集成分支跑一次 <code>/code-review</code>，问题由一个全新子 agent 统一修 → 如果开了草稿 PR 就重写正文并标记 ready，否则按 tracker 的方式关闭任务单 → 清理 worktree。</p>
+<p><strong>适合”我更想编排而不是亲自推每张任务单”的时候。</strong></p>
+<h4 id="tdd（模型调用）"><a href="#tdd（模型调用）" class="headerlink" title="/tdd（模型调用）"></a><code>/tdd</code>（模型调用）</h4><p>红-绿循环的参考手册。你说”红绿重构”、”先写测试”或者要构建一个具体行为时，agent 会自动拿它。它的硬规则：</p>
+<ul>
+<li><strong>先红后绿</strong>：先写失败的测试，再写刚好让它通过的代码，不预见未来的测试。</li>
+<li><strong>一次一个切片</strong>：一个接缝、一个测试、一个最小实现。</li>
+<li><strong>重构不属于这个循环</strong>，它属于审查阶段（<code>/code-review</code>）。</li>
+<li>**只在预先约定的接缝上测试。**写任何测试之前，先写下要测的接缝并和你确认；未经确认的接缝上一个测试都不写。测试通过公共接口验证行为，不碰实现细节。</li>
+</ul>
+<p>它列出的反模式值得记住：<strong>实现耦合</strong>（mock 内部协作者、测私有方法，重构就坏但行为没变）、<strong>同义反复</strong>（断言用和代码一样的方式重算期望值，永远通过）、<strong>mock 漂移</strong>（边界 mock 返回真实依赖绝不会返回的东西）、<strong>横向切片</strong>（先写所有测试再写所有实现，测的是想象中的行为）。</p>
+<h4 id="code-review（模型调用）"><a href="#code-review（模型调用）" class="headerlink" title="/code-review（模型调用）"></a><code>/code-review</code>（模型调用）</h4><p>从<strong>固定点</strong>（commit、分支、tag、merge-base）开始审查改动，沿<strong>两个轴</strong>：</p>
+<ul>
+<li><strong>Standards</strong>：代码是否符合仓库写下来的编码规范，外加一组 Fowler 的代码坏味道基线（Mysterious Name、Duplicated Code、Feature Envy、Data Clumps、Primitive Obsession、Repeated Switches、Shotgun Surgery、Divergent Change、Speculative Generality、Message Chains、Middle Man、Refused Bequest）。仓库文档的规范永远优先于基线，基线永远只是”判断题”而不是硬性违规。</li>
+<li><strong>Spec</strong>：代码是否忠实地实现了原始 issue 或规格。</li>
+</ul>
+<p>两个轴由<strong>并行的子 agent</strong>分别审查，互不污染上下文，然后并排汇报。<strong>不合并、不跨轴重排</strong>，因为一个改动可能过了其中一个轴却没过另一个：代码规范但做错了事（Standards 过、Spec 不过），或者做对了事但违反了约定（Spec 过、Standards 不过）。</p>
+<p>用法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/code-review main<br></code></pre></td></tr></table></figure>
+
+<p>它会先确认固定点存在且 diff 非空，再从提交信息里的 issue 引用、你传入的路径、<code>docs/</code>、<code>specs/</code>、<code>.scratch/</code> 下匹配的文件里找规格来源；找不到就问你。审完以一行总结收尾：每个轴各多少条发现，各轴最严重的是什么。</p>
+<h4 id="pr（模型调用）"><a href="#pr（模型调用）" class="headerlink" title="/pr（模型调用）"></a><code>/pr</code>（模型调用）</h4><p>写 PR 正文的模板，agent 写 PR 时会自动用。它改编自 Dex Horthy（Humanlayer）的 show-me 技能。正文三段：</p>
+<ul>
+<li><strong>Summary</strong>：用<strong>最小的视觉</strong>说清改动——伪代码、调用树、组件树、文件树、Mermaid 图或 diff，挑最合适的一种或几种。</li>
+<li><strong>Evidence</strong>：改动确实有效的证据，给出 Before&#x2F;After。截图是 S 级，测试结果、控制台输出是 A 级。</li>
+<li><strong>Merge Danger</strong>：这是<strong>单向门还是双向门</strong>（能不能便宜地回滚），以及<strong>爆炸半径</strong>（布局偏移、对消费者的破坏、移动端适配等）。</li>
+</ul>
+<h4 id="prototype（模型调用）"><a href="#prototype（模型调用）" class="headerlink" title="/prototype（模型调用）"></a><code>/prototype</code>（模型调用）</h4><p>用一次性代码回答<strong>一个</strong>设计问题。问题决定形状：</p>
+<ul>
+<li>“这个逻辑或状态模型对不对？” → 一个可以双击打开的单个 HTML 文件。</li>
+<li>“这应该长什么样？” → 几个风格迥异的 UI 变体，从一条路由切换。</li>
+</ul>
+<p>两条通用规则：从第一天就标明是一次性的；一条命令就能跑；默认不持久化（状态在内存里）；不做打磨（没测试、没抽象）；每步操作后把相关状态全部打印或渲染出来；<strong>做完要留存</strong>——把验证过的决策折进真实代码，原型本身提交到 <code>prototype/&lt;name&gt;</code> 分支作为”一手资料”，并在实现 issue 上留下指针。</p>
+<h3 id="5-收尾"><a href="#5-收尾" class="headerlink" title="5. 收尾"></a>5. 收尾</h3><h4 id="retro（用户调用）"><a href="#retro（用户调用）" class="headerlink" title="/retro（用户调用）"></a><code>/retro</code>（用户调用）</h4><p>一次会话结束后的回顾。它改进的是 agent 的<strong>环境</strong>，不是代码。先调用 <code>/writing-for-agents</code> 拿到写引导文件的规范，再读会话的原始记录（默认当前会话），然后从七个方向找候选改进，按严重程度排列：</p>
+<ul>
+<li><strong>导航</strong>：agent 找文件费不费劲？要不要加导航指针？</li>
+<li><strong>自动检查</strong>：有没有自动检查能抓住 agent 犯的错？先读仓库自己的 lint&#x2F;check&#x2F;CI 脚本——一个已存在但没接上的检查本身就是发现；<strong>没有任何护栏（没有 pre-commit 也没有 CI）的仓库本身就是一个发现</strong>。</li>
+<li><strong>编码规范</strong>：先分类——机械的错误（固定语法模式、被禁的 API、导入形状）直接做成确定性检查，默认建检查而不是写规则；只有真正的<strong>判断题</strong>（跨文件一致性、”和周围风格一致”）才进 <code>CODING_STANDARDS.md</code>。</li>
+<li><strong>全局 AGENTS.md</strong>：有没有该移到规范或检查里的指令？</li>
+<li><strong>工具经济</strong>：有没有昂贵的工具调用可以精简？</li>
+<li><strong>空操作（no-ops）</strong>：引导文件里有没有不改变 agent 行为的指令？</li>
+<li><strong>信息访问</strong>：有没有办法让 agent 看到更多信息（tee 开发服务器日志、给第三方服务只读权限）？</li>
+</ul>
+<p>它的一个核心观点：<strong>规范由审查 agent 负责执行，而不是实现 agent</strong>，因为实现 agent 承受最大的上下文压力，而审查 agent 只拿到一个 diff。</p>
+<h3 id="6-三个入口"><a href="#6-三个入口" class="headerlink" title="6. 三个入口"></a>6. 三个入口</h3><h4 id="triage（用户调用）"><a href="#triage（用户调用）" class="headerlink" title="/triage（用户调用）"></a><code>/triage</code>（用户调用）</h4><p>把 issue（可选地包括外部 PR）推过一个分诊状态机。两个<strong>类别</strong>角色：<code>bug</code>、<code>enhancement</code>；五个<strong>状态</strong>角色：<code>needs-triage</code>、<code>needs-info</code>、<code>ready-for-agent</code>、<code>ready-for-human</code>、<code>wontfix</code>。每个分诊过的 issue 恰好带一个类别和一个状态。所有发到 tracker 的评论和 issue 必须以 <code>&gt; *This was generated by AI during triage.*</code> 开头。</p>
+<p>用法是自然语言：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">/triage 看看有什么需要我注意的<br>/triage 处理 #42<br>/triage 把 #42 移到 ready-for-agent<br>/triage 哪些可以交给 agent 了？<br></code></pre></td></tr></table></figure>
+
+<p>处理单个 issue 的流程：<strong>收集上下文</strong>（读全文和评论，检查代码库里是否已经实现——按领域概念搜而不是按措辞搜——再看 <code>.out-of-scope/</code> 里有没有类似的历史拒绝）→ <strong>给出推荐</strong>并等你拍板 → <strong>验证声明</strong>（bug 就按步骤复现，PR 就 checkout 跑测试；验证过的 brief 质量高得多）→ <strong>必要时拷问</strong> → <strong>应用结果</strong>：<code>ready-for-agent</code> 就发一份 agent brief，<code>needs-info</code> 就发分诊笔记（分”已确认”和”还需要你回答的”两部分，问题必须具体可执行），<code>wontfix</code> 则关闭，已实现的指向实现位置，被拒绝的需求写进 <code>.out-of-scope/</code> 知识库。</p>
+<h4 id="diagnosing-bugs（模型调用）"><a href="#diagnosing-bugs（模型调用）" class="headerlink" title="/diagnosing-bugs（模型调用）"></a><code>/diagnosing-bugs</code>（模型调用）</h4><p>疑难 bug 和性能回归的纪律。你说”debug this”或报告什么东西坏了、慢了，agent 就会拿它。六个阶段，<strong>除非有明确理由否则不跳过</strong>：</p>
+<ol>
+<li><strong>建反馈回路——这一步就是整个技能。<strong>没有一条能在这个 bug 上变红的命令，后面全是白搭。它列了十种构建方式（失败测试、curl 脚本、CLI 加 fixture、无头浏览器、回放 trace、一次性 harness、模糊测试、二分 harness、差分对比、最后才是有人工参与的脚本）。完成标准是：你能说出</strong>一条已经跑过至少一次的命令</strong>，它红色可用、确定性、几秒内、agent 能无人值守地跑。<strong>如果你发现自己在读代码建理论而这条命令还不存在，停下来。</strong></li>
+<li><strong>复现并最小化</strong>：缩小到仍然变红的最小场景，每个剩余元素都是承重的。</li>
+<li><strong>提出 3-5 个排序的、可证伪的假设</strong>，先给用户看一眼再测（用户常常一句话就能重排序），用户不在就按自己的排序继续。</li>
+<li><strong>插桩</strong>：一次只改一个变量，优先用调试器，日志必须带唯一标签如 <code>[DEBUG-a4f2]</code>，绝不”全部打日志再 grep”。性能问题则先测量再二分。</li>
+<li><strong>修复 + 回归测试</strong>：先写回归测试再修，但只在有<strong>正确的接缝</strong>时；没有合适接缝这件事本身就是一个发现，说明代码库结构阻碍了把这个 bug 锁住——这交给 <code>/improve-codebase-architecture</code>。</li>
+<li><strong>清理</strong>：原始复现不再复现、回归测试通过、<code>[DEBUG-...]</code> 全部删掉、临时原型删除、正确的假设写进提交信息。</li>
+</ol>
+<p>另外，它会展示命令和输出，所以<strong>先把所有密钥涂黑</strong>。</p>
+<h4 id="wayfinder（用户调用）"><a href="#wayfinder（用户调用）" class="headerlink" title="/wayfinder（用户调用）"></a><code>/wayfinder</code>（用户调用）</h4><p>为一个会话装不下的<strong>庞大而模糊</strong>的工作画地图。它是<strong>规划</strong>而不是执行：每张任务单解决一个决策，地图完成时路已经清晰，没有任何待决事项。”想直接动手”的冲动通常就是你到达地图边缘、该交接的信号。</p>
+<p>核心概念：</p>
+<ul>
+<li><strong>目的地（Destination）</strong>：到达终点的样子，可能是一份规格、一个要锁定的决策、一次就地修改。先命名目的地，它决定范围。</li>
+<li><strong>地图</strong>：tracker 上的一个 issue，标签 <code>wayfinder:map</code>，是一份<strong>索引</strong>而不是存储——只列已做决策的一行摘要并链接到对应任务单。正文有五段：Destination、Notes、Decisions so far、Not yet specified、Out of scope。</li>
+<li><strong>决策任务单</strong>：地图的子 issue，每张是一个问题，大小为一个会话，标签 <code>wayfinder:research</code>、<code>wayfinder:prototype</code>、<code>wayfinder:grilling</code> 或 <code>wayfinder:task</code>。<strong>永远不带 <code>ready-for-agent</code> 这类分诊标签</strong>，因为它们是决策不是实现工作。会话<strong>先认领</strong>任务单（assign 给自己）再工作，并发会话就会跳过它。</li>
+<li><strong>战争迷雾</strong>：地图刻意不完整。说不清的问题写进 <strong>Not yet specified</strong>，等前沿推进后再”毕业”成任务单。判断标准是”现在能不能精确陈述问题”，而不是”能不能回答”。超出目的地的则是 <strong>Out of scope</strong>，永远不会毕业。</li>
+<li><strong>按名字引用</strong>：给用户看的一切都用任务单的标题，不要一墙的 <code>#42, #43</code>。</li>
+</ul>
+<p>两种模式：</p>
+<ul>
+<li><strong>绘制地图</strong>：带着一个模糊的想法调用。先拷问出目的地，再<strong>广度优先</strong>地拷问出前沿。<strong>如果这一步没有发现任何迷雾</strong>（整件事一个会话就能搞定），你不需要地图，它会停下来问你怎么继续。否则建地图、建当前能说清的任务单、第二遍再连阻塞边，然后为每张研究任务单派出并行的后台子 agent 调用 <code>/research</code>。绘制本身就是一个会话的工作，不解决任何任务单。</li>
+<li><strong>走地图</strong>：带着地图（URL 或编号）调用，可选指定一张任务单。加载地图 → 选前沿第一张（或你指定的）→ 认领 → 按标签类型解决（研究调 <code>/research</code>，原型调 <code>/prototype</code>，拷问调 <code>grilling</code> + <code>domain-modeling</code>）→ 把答案作为<strong>决议评论</strong>发出、关闭 issue、在地图的 Decisions so far 下加一行指针 → 把新浮现的迷雾毕业成任务单。</li>
+</ul>
+<p><strong>每个会话最多解决一张任务单</strong>，研究类除外。地图清晰后，在 <code>/to-spec</code> 处交给主流程，不要直接 <code>/implement</code>。</p>
+<h3 id="7-代码库健康与设计词汇"><a href="#7-代码库健康与设计词汇" class="headerlink" title="7. 代码库健康与设计词汇"></a>7. 代码库健康与设计词汇</h3><h4 id="improve-codebase-architecture（用户调用）"><a href="#improve-codebase-architecture（用户调用）" class="headerlink" title="/improve-codebase-architecture（用户调用）"></a><code>/improve-codebase-architecture</code>（用户调用）</h4><p>扫描代码库，找出<strong>可以加深的模块</strong>（把浅模块变成深模块），生成一份<strong>自包含的 HTML 报告</strong>，然后针对你选中的那一个进行拷问。用法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/improve-codebase-architecture<br></code></pre></td></tr></table></figure>
+
+<p>它会：</p>
+<ol>
+<li><strong>先定范围（YAGNI）</strong>：你指定了方向就按你的；否则回看一段提交历史，找反复出现的热点文件。读 <code>GLOSSARY.md</code> 和相关 ADR，再派一个子 agent 有机性地走代码库，记录哪里有摩擦：理解一个概念要在很多小模块间跳来跳去、接口和实现一样复杂、为了可测性抽出的纯函数但 bug 藏在调用方式里、接缝泄漏、无法通过当前接口测试的部分。对怀疑是浅模块的东西做<strong>删除测试</strong>：删掉它，复杂度是集中了还是只是转移了？</li>
+<li><strong>写报告</strong>到系统临时目录（<code>architecture-review-&lt;时间戳&gt;.html</code>，不进仓库），用 Tailwind 和 Mermaid 的 CDN 渲染，每个候选一张卡片：涉及文件、问题、方案、收益（用 locality 和 leverage 解释）、Before&#x2F;After 对比图、推荐强度（Strong &#x2F; Worth exploring &#x2F; Speculative），最后给出首选推荐。<strong>此时不提接口设计</strong>，写完问你想深入哪一个。</li>
+<li><strong>拷问循环</strong>：你选中后调用 <code>grilling</code> + <code>domain-modeling</code>，走约束、依赖、加深后模块的形状、接缝后面放什么、哪些测试能活下来。新概念当场进 <code>GLOSSARY.md</code>；你用一个承重的理由否决了候选，它会问要不要记成 ADR，免得下次评审再提；想探索不同的接口，就用 <code>codebase-design</code> 的 design-it-twice 并行子 agent 模式。</li>
+</ol>
+<p>它和 ADR 冲突时只在摩擦足够大时才提出，并在卡片上明确标注。</p>
+<h4 id="codebase-design（模型调用）"><a href="#codebase-design（模型调用）" class="headerlink" title="/codebase-design（模型调用）"></a><code>/codebase-design</code>（模型调用）</h4><p>设计<strong>深模块</strong>的共享词汇：大量行为藏在小接口后面，放在干净的接缝上，可以通过接口测试。它要求<strong>精确使用</strong>这些词，不要换成 component、service、API、boundary：</p>
+<ul>
+<li><strong>Module</strong>：任何有接口和实现的东西，不分大小（函数、类、包、跨层切片）。</li>
+<li><strong>Interface</strong>：调用者正确使用模块必须知道的一切——类型签名，加上不变量、顺序约束、错误模式、必需配置、性能特征。</li>
+<li><strong>Depth</strong>：接口带来的杠杆。小接口后面大量行为就是<strong>深</strong>，接口几乎和实现一样复杂就是<strong>浅</strong>。</li>
+<li><strong>Seam</strong>（Michael Feathers）：不改这个地方就能改变行为的位置，也就是接口所在的位置。接缝放在哪里是独立的设计决策。</li>
+<li><strong>Adapter</strong>：在接缝上满足接口的具体东西，描述的是<strong>角色</strong>不是内容。</li>
+<li><strong>Leverage</strong>：调用者从深度得到的东西。<strong>Locality</strong>：维护者从深度得到的东西，改一处等于改所有地方。</li>
+</ul>
+<p>几条原则：深度是接口的属性不是实现的属性；<strong>删除测试</strong>；<strong>接口就是测试面</strong>，想绕过接口去测，说明模块形状不对；<strong>一个 adapter 是假想的接缝，两个才是真的</strong>。为可测性设计的三条：接受依赖而不是创建依赖、返回结果而不是产生副作用、保持小的表面积。</p>
+<h2 id="六、效率与通用工作流：Productivity-类"><a href="#六、效率与通用工作流：Productivity-类" class="headerlink" title="六、效率与通用工作流：Productivity 类"></a>六、效率与通用工作流：Productivity 类</h2><h4 id="handoff（用户调用）"><a href="#handoff（用户调用）" class="headerlink" title="/handoff（用户调用）"></a><code>/handoff</code>（用户调用）</h4><p>把当前对话压缩成一份交接文档，让另一个 agent 接着干。<strong>用途很窄</strong>，只在四种情况用：换一个 harness（Claude 换 Codex）、换目录或仓库、交给同事、或者在阶段中途分出一个副任务而不打断主线。它买到的是<strong>可携带性</strong>。</p>
+<p>用法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/handoff 下一个会话继续实现任务单 #43 的登录部分<br></code></pre></td></tr></table></figure>
+
+<p>文档写到操作系统的临时目录（<code>$TMPDIR</code>，否则 <code>/tmp</code>；Windows 是 <code>%TEMP%</code>），<strong>不写进工作区</strong>。开头写上日期时间，并告诉下一个 agent”所有陈述在写的时候是真的，但可能已经变化，操作前先检查分支、PR、issue 的状态”。包含一个 <strong>“suggested skills”</strong> 区块，指出下一个 agent 该调用哪些技能。不重复规格、计划、ADR、issue、提交里已有的内容，只引用路径或 URL。<strong>涂黑密钥、密码和个人信息。</strong></p>
+<h4 id="research（模型调用）"><a href="#research（模型调用）" class="headerlink" title="/research（模型调用）"></a><code>/research</code>（模型调用）</h4><p>把阅读性的跑腿活<strong>委派给后台 agent</strong>，你继续干活。它用全新上下文启动，要求：</p>
+<ol>
+<li>只查<strong>一手来源</strong>（官方文档、源码、规范、第一方 API），不查二手转述，每个结论都追到拥有它的来源。</li>
+<li>把发现写成一个 Markdown 文件，每条结论都带引用。</li>
+<li>存到仓库已有的同类笔记位置，没有约定就放一个合理的地方并说明。</li>
+</ol>
+<p>产出的文件是用来带进 <code>/grill-with-docs</code> 的材料——研究是喂养思考，不是替代思考。</p>
+<h4 id="to-questionnaire（用户调用）"><a href="#to-questionnaire（用户调用）" class="headerlink" title="/to-questionnaire（用户调用）"></a><code>/to-questionnaire</code>（用户调用）</h4><p>当你卡住的东西不在你脑子里、也不在代码库里，而在<strong>别人</strong>脑子里时使用。它给那个人写一份 Markdown 问卷。它是 <code>/grill-me</code> 的反向操作：<strong>拷问的是”发送”而不是”主题”</strong>——只问你能回答的问题。</p>
+<p>三步：</p>
+<ol>
+<li>**给谁？**对方的角色、专业程度、和你的关系，这决定问卷的语气和需要带多少上下文。</li>
+<li>**你需要拿回什么？**你独自无法解决、需要对方给出的具体决策或事实。</li>
+<li><strong>写问卷</strong>到 <code>to-questionnaire-&lt;slug&gt;.md</code>。结构是：标题、Purpose、From&#x2F;To&#x2F;如何使用回答、Context（一段话）、How to answer（截止时间和大致工作量，”不知道”也有用）、按主题分组的问题（最重要的在前，一题一个想法，每题下面留回答位，必要时加一行”为什么重要”）、以及收尾的”还有什么”。</li>
+</ol>
+<p>拿回来的答案是 <code>/grill-with-docs</code> 或 <code>/to-spec</code> 的素材。</p>
+<h4 id="wizard（模型调用）"><a href="#wizard（模型调用）" class="headerlink" title="/wizard（模型调用）"></a><code>/wizard</code>（模型调用）</h4><p>生成一个<strong>交互式 bash 脚本</strong>，带着一个人一步步完成<strong>只有人能做</strong>的事：开通基础设施、配置凭据或 CI secrets、在一个陌生的第三方后台里点来点去、执行一次性的迁移或切换。agent 碰到只有你能过的墙时会自动用它；agent 自己能做的事不要用它。</p>
+<p>它的 UX 已经在 <code>template.sh</code> 里解决好了：分阶段进度、确认门、跨平台打开 URL（含 WSL）、隐藏输入密钥、幂等地更新 <code>.env</code>、写 <code>gh secret</code>&#x2F;<code>gh variable</code>、收尾总结。agent 的工作只是<strong>确定范围和编写各阶段</strong>：先读仓库（<code>.env.example</code>、README、<code>docker-compose</code>、<code>.github/workflows/*</code> 里每个 <code>secrets.*</code>&#x2F;<code>vars.*</code> 引用都是必须产出的值），把有序阶段和每阶段产出的值列给你确认；再为每个阶段写出精确路径（”Dashboard → Developers → API keys → Reveal test key → copy”），<strong>不确定的步骤绝不能编造</strong>；最后 <code>bash -n</code> 和 <code>shellcheck</code> 检查，不自己跑到底。</p>
+<p>向导默认是一次性的，用完就删；只有当你想要一条可重复的设置路径时才提交并从 README 链接。</p>
+<h4 id="wait-what（用户调用）"><a href="#wait-what（用户调用）" class="headerlink" title="/wait-what（用户调用）"></a><code>/wait-what</code>（用户调用）</h4><p>当 agent 刚才那条消息你没看懂时，在对话中途随时开火：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/wait-what<br></code></pre></td></tr></table></figure>
+
+<p>它的全部内容就是一段话：让 agent 用 ASD-STE100 简化技术英语、补上你缺失的上下文、并使用 <code>GLOSSARY.md</code> 里的术语（有多个术语表时按 <code>GLOSSARY-MAP.md</code> 找到对应的那份）重新讲一遍刚才的内容。它是<strong>事后</strong>的补救；<code>/grill-with-docs</code> 是<strong>事前</strong>的预防——早早统一语言，行话根本不会冒出来。</p>
+<h4 id="teach（用户调用）"><a href="#teach（用户调用）" class="headerlink" title="/teach（用户调用）"></a><code>/teach</code>（用户调用）</h4><p>跨多个会话教你一个概念或技能，把<strong>当前目录当作有状态的教学工作区</strong>。用法：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">/teach TypeScript 的泛型<br></code></pre></td></tr></table></figure>
+
+<p>工作区里的文件：<code>MISSION.md</code>（你为什么想学这个，所有教学都要以此为基础；不清楚时它第一件事就是问你）、<code>RESOURCES.md</code>（高信任的学习资源，<strong>它不相信自己的参数化知识</strong>）、<code>./lessons/*.html</code>（课程，每节是一个自包含的漂亮 HTML 文件，只教一个紧密界定的东西，可以很快完成，并推荐一个一手来源）、<code>./reference/*.html</code>（压缩后的速查表、算法、语法表、术语表，会反复回看）、<code>./learning-records/*.md</code>（学习记录，类似 ADR，用来计算<strong>最近发展区</strong>）、<code>./assets/*</code>（课程间复用的组件）、<code>NOTES.md</code>（记录你的偏好）。</p>
+<p>它的教学哲学区分<strong>流利度</strong>和<strong>存储强度</strong>：流利会带来掌握的错觉，真正的目标是长期记忆，所以要用检索练习、间隔和交错来设计”合意的困难”。知识来自高质量资源，技能来自带紧凑反馈循环的互动练习，智慧则来自真实世界的社区。</p>
+<h4 id="writing-for-agents（模型调用）"><a href="#writing-for-agents（模型调用）" class="headerlink" title="/writing-for-agents（模型调用）"></a><code>/writing-for-agents</code>（模型调用）</h4><p>写任何<strong>给 agent 读的文档</strong>的参考：技能、<code>AGENTS.md</code>&#x2F;<code>CLAUDE.md</code>、通过指针引用的文档。你创建或修改技能、改 AGENTS.md 时会用到。核心概念：</p>
+<ul>
+<li><strong>上下文指针</strong>：context 里的一条引用，指向 context 外的材料，并编码了何时去拿它。技能的 description 就是一个指针，AGENTS.md 里指向某个文档的一行也是。<strong>指针的措辞而不是目标决定了 agent 会不会可靠地到达那里。<strong>每个常驻的词每轮都要花成本，所以要把</strong>引导词前置</strong>，每个分支一个触发词，删掉正文已经承载的身份信息。</li>
+<li><strong>两种负载</strong>：<strong>上下文负载</strong>是常驻材料对 agent 窗口的成本；<strong>认知负载</strong>是对人的成本（要记住有哪些文档、何时用哪个）。人是索引，认知负载是人的能动性的代价，花在人的判断重要的地方。</li>
+<li><strong>信息层级</strong>：文件内的步骤是第一梯队，文件内的参考按需查阅，<strong>披露的参考</strong>推到单独文件里由指针触发。<strong>渐进式披露</strong>的判据是分支：每个分支都需要的内联，只有部分分支才到达的放到指针后面。<strong>共置</strong>把一个概念的定义、规则和注意事项放在同一个标题下。<strong>蔓延</strong>是失败模式，解法是沿着梯子往下走。</li>
+<li><strong>完成标准</strong>：每个步骤以一个完成标准结束，它决定 agent 会不会<strong>过早完成</strong>。先把边界磨清晰（局部且便宜），只有在边界模糊到无法再磨、而且你观察到 agent 赶工时，才通过在真实的上下文边界处拆分序列来隐藏后续步骤。</li>
+<li><strong>引导词</strong>：模型预训练里已有的紧凑概念（lesson、fog of war、tracer bullets），用一个 token 就能锚定一整片行为。优先用已有的词而不是自造。”fast, deterministic, low-overhead”可以收缩成 <em>tight</em>，”a loop you believe in”可以收缩成 <em>red</em>。</li>
+<li><strong>否定是旁边的失败模式</strong>：用禁止来引导会把被禁止的行为拉进 context。”Don’t think of an elephant”——正面陈述目标行为，禁止只作为无法正面表述的硬护栏出现，而且要配上正面目标。</li>
+<li><strong>修剪</strong>：每个意思只保留<strong>一个真相来源</strong>；环境也是真相来源，复述环境的文档是<strong>缓存</strong>，只缓存查不到的东西（未写下的约定、选择背后的原因、配置不会承认的坑）；逐行检查<strong>相关性</strong>，否则命运就是<strong>沉积</strong>；逐句猎杀<strong>空操作</strong>——模型默认就会做的事不用说，测试是相对模型的（两个人对空操作有分歧，其实是对默认行为有分歧，靠运行文档来裁决而不是辩论），失败时整句删掉而不是修剪字词。</li>
+</ul>
+<h2 id="七、阶段边界：会话该继续、清空还是压缩"><a href="#七、阶段边界：会话该继续、清空还是压缩" class="headerlink" title="七、阶段边界：会话该继续、清空还是压缩"></a>七、阶段边界：会话该继续、清空还是压缩</h2><p>一个<strong>阶段</strong>是会话里的一块工作：拷问、实现、QA。两个阶段之间的<strong>边界</strong>是你唯一需要做这个决定的地方——阶段中途没有决定可做，要么继续，要么把剩下的活拆给子 agent；中途 compact 会让 agent 丢掉线索。</p>
+<p>边界上有五个选项，按顺序自上而下问，<strong>第一个”是”胜出</strong>：</p>
+<ol>
+<li><strong>能在这个会话里继续吗？<strong>两种情况答案是肯定的：下一阶段需要这一阶段作为</strong>一手资料</strong>，或者剩下的 smart zone（约 150k token）够下一阶段用。拷问 → 实现是标准的”是”：实现需要的是原封不动的推理，不是它的摘要。<strong>继续不花什么也不丢什么，先排除它。</strong></li>
+<li>**这个 context 对接下来的事无关吗？**所有的探索、决定、死胡同都可以扔掉？那就 <strong><code>/clear</code></strong>，棋盘上最便宜的一步，而且旧会话仍然可以恢复。弄错的代价是单向的：清掉了相关的 context，你就失去了你构建的东西背后的”为什么”，读 diff 读不回来。</li>
+<li><strong>需要交接吗？</strong><code>/handoff</code> 只在换 harness、换目录、交给同事、或者中途分叉副任务这四种情况。</li>
+<li><strong>这个任务能无人值守（AFK）完成吗？<strong>范围足够紧，不需要你盯着？那就派</strong>子 agent</strong>，这个会话原封不动。自动化审查是标准场景。</li>
+<li>**否则，<code>/compact</code>。**相关的 context、同一个 harness、同一个目录、你还要留在循环里——树经常落在这里。给它一条指令（<code>/compact 接下来要做这块的 QA</code>），让摘要保留下一阶段需要的东西。</li>
+</ol>
+<p>**<code>/compact</code> 是默认选项，但不是第一选择。**它坐在树的最底下，因为上面四个问题都更便宜或更精确。从这里开始的人常见的失败模式是：一个新会话对某个被摘要压平的决策自信满满地说错了。</p>
+<p>除了”继续”之外的每一步，都把<strong>一手资料</strong>（实际发生的会话）变成了<strong>二手资料</strong>（它的摘要）：信息更少、噪音更少、但空间更大。这就是为什么第 1 个问题排在最前面：只有当留下的代价比它节省的更大时，才付出有损压缩的代价。</p>
+<h2 id="八、一条完整的示例流程"><a href="#八、一条完整的示例流程" class="headerlink" title="八、一条完整的示例流程"></a>八、一条完整的示例流程</h2><p>把上面的东西串起来，假设你要给一个 Hexo 博客加一个”系列文章导航”的功能：</p>
+<ol>
+<li><code>/setup-matt-pocock-skills</code>（这个仓库第一次用）。</li>
+<li><code>/grill-with-docs 我想给博客加系列文章导航</code>。几轮拷问之后，”系列”、”导航”、”文章”这些词进了 <code>GLOSSARY.md</code>，”导航数据从 frontmatter 读还是单独建索引文件”如果难以逆转就记成 ADR。</li>
+<li>想知道导航在移动端长什么样？<code>/handoff</code> 导出，新会话 <code>/prototype</code> 做三个变体，选一个，<code>/handoff</code> 带回来。</li>
+<li>这活一个会话做不完，所以 <code>/to-spec</code>，确认接缝，规格发到 GitHub issue 并打上 <code>ready-for-agent</code>。</li>
+<li><code>/to-tickets #&lt;规格编号&gt;</code>，拆成”解析 frontmatter 里的 series 字段”、”生成系列索引页”、”在文章底部渲染系列导航”几张任务单，后两张阻塞于第一张。</li>
+<li>这几张想自己推：每张 <code>/implement #&lt;n&gt;</code>，中间 <code>/clear</code>。想省事：<code>/implement-spec</code>，让它在集成分支上并行跑。</li>
+<li>每张任务单里 agent 自动用 <code>/tdd</code> 写，写完自动 <code>/code-review</code>。</li>
+<li>提 PR 时 agent 自动用 <code>/pr</code> 写正文。</li>
+<li>合并后 <code>/retro</code>：也许会发现”agent 总是忘记系列字段是可选的”，于是在 <code>CODING_STANDARDS.md</code> 加一条，或者写一个 lint 检查。</li>
+</ol>
+<h2 id="九、上手建议和常见坑"><a href="#九、上手建议和常见坑" class="headerlink" title="九、上手建议和常见坑"></a>九、上手建议和常见坑</h2><ul>
+<li><strong>不要同时装插件和 skills.sh 两份</strong>，每个技能会出现两次。</li>
+<li>**在工作目录里用 <code>/grill-with-docs</code>，不在就用 <code>/grill-me</code>。**前者严格更优。</li>
+<li>**<code>/to-tickets</code> 产出的任务单不要再 <code>/triage</code>。**它们天生就是 agent-ready 的；分诊只给不是你创建的 issue。</li>
+<li><strong><code>/wayfinder</code> 清晰之后接 <code>/to-spec</code>，不要直接 <code>/implement</code></strong>，否则会扔掉地图里链接的决策细节。只有当工程结果确实很小时才直接实现。</li>
+<li>**<code>/wayfinder</code> 不要用在一个范围清晰的功能上。**它更慢更重，专门给”看不见路”的工程。</li>
+<li><strong>拷问、规格、任务单保持在同一个上下文窗口里</strong>，不要在 <code>/to-tickets</code> 之前 compact 或 clear；每张任务单的 <code>/implement</code> 从新窗口开始。</li>
+<li><strong><code>/implement-spec</code> 的产出是一条集成分支</strong>，不是直接推到 main。</li>
+<li>**<code>/diagnosing-bugs</code> 的第一阶段不能跳。**没有变红的命令就不要开始猜。</li>
+<li><strong><code>/tdd</code> 只在确认过的接缝上写测试</strong>，重构留给 <code>/code-review</code> 阶段。</li>
+<li><strong><code>/improve-codebase-architecture</code> 是调查不是救援</strong>，在一个真正陈旧的代码库上它会找到候选，但不会替你解泥球。</li>
+<li><strong>文件布局是懒创建的</strong>：没有 <code>GLOSSARY.md</code> 就在第一个术语确定时建，没有 <code>docs/adr/</code> 就在第一份 ADR 需要时建。</li>
+<li><strong>所有技能都是 Markdown</strong>，直接改成适合你的团队的版本——README 自己就这么鼓励。</li>
+</ul>
+<h2 id="十、总结"><a href="#十、总结" class="headerlink" title="十、总结"></a>十、总结</h2><p><code>mattpocock/skills</code> 的价值不在于任何一个单独的技能，而在于它们<strong>共享一套词汇、互相编排</strong>：<code>grilling</code> 和 <code>domain-modeling</code> 让你和 agent 说同一种语言；<code>to-spec</code> 和 <code>to-tickets</code> 把想法变成可以独立执行的任务图；<code>tdd</code>、<code>code-review</code> 和 <code>pr</code> 保证代码跑得通、符合规范、PR 说得清；<code>retro</code> 让环境一次比一次好。而 <code>ask-matt</code> 和阶段边界的决策树，帮你在这张地图里不迷路。</p>
+<p>如果你只用一个技能，用 <code>/grill-with-docs</code>。如果你愿意走完一条流程，走”拷问 → 规格 → 任务单 → 实现 → 回顾”这条主流程，然后按需把 <code>triage</code>、<code>diagnosing-bugs</code>、<code>wayfinder</code> 接进来。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://coder-long.github.io">Coder Long</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://coder-long.github.io/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">https://coder-long.github.io/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://coder-long.github.io" target="_blank">Coder Long</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/AI%E7%BC%96%E7%A8%8B/">AI编程</a><a class="post-meta__tags" href="/tags/Agent-Skills/">Agent Skills</a><a class="post-meta__tags" href="/tags/Claude-Code/">Claude Code</a></div><div class="post-share"><div class="social-share" data-image="/img/posts/mattpocock-skills.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用"><img class="cover" src="https://fastly.jsdelivr.net/gh/jerryc127/CDN@latest/cover/default_bg.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">天气插件使用</div></div><div class="info-2"><div class="info-item-1">高德天气APIhttps://lbs.amap.com/api/webservice/guide/api/weatherinfo  注册高德地图账号 进入控制台 创建应用（web服务） 添加key  123456789101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899100101102103104105106107108109110111112113114115116117118119120121122123124125126127128129130131132133134135136137138139140141142143144145146147148149150151152153154155156157158159160&lt;!DOCTYPE html&gt;&lt;...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">Coder Long</div><div class="author-info-description">前端方向全栈开发工程师，记录 Web 开发中的学习笔记与踩坑经验。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">15</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">12</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/coder-long"><i class="fab fa-github"></i><span>github</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://blog.csdn.net/weixin_45804196" target="_blank" title="CSDN"><i class="iconfont icon-csdn"></i></a></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E8%BF%99%E5%A5%97%E6%8A%80%E8%83%BD%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="toc-number">1.</span> <span class="toc-text">一、这套技能解决什么问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%AE%89%E8%A3%85%EF%BC%9A30-%E7%A7%92%E6%90%9E%E5%AE%9A"><span class="toc-number">2.</span> <span class="toc-text">二、安装：30 秒搞定</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E9%80%89%E6%8B%A9%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F"><span class="toc-number">2.1.</span> <span class="toc-text">1. 选择安装方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%BF%90%E8%A1%8C-setup-matt-pocock-skills"><span class="toc-number">2.2.</span> <span class="toc-text">2. 运行 &#x2F;setup-matt-pocock-skills</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E7%90%86%E8%A7%A3%E8%BF%99%E5%A5%97%E6%8A%80%E8%83%BD%E7%9A%84%E9%92%A5%E5%8C%99%EF%BC%9A%E4%B8%A4%E7%A7%8D%E8%B0%83%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-number">3.</span> <span class="toc-text">三、理解这套技能的钥匙：两种调用方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%85%A8%E6%99%AF%E5%9B%BE%EF%BC%9A%E4%B8%BB%E6%B5%81%E7%A8%8B%E3%80%81%E4%B8%89%E4%B8%AA%E5%85%A5%E5%8F%A3%E5%92%8C%E5%BA%95%E5%B1%82%E8%AF%8D%E6%B1%87"><span class="toc-number">4.</span> <span class="toc-text">四、全景图：主流程、三个入口和底层词汇</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E6%B5%81%E7%A8%8B%EF%BC%9A%E4%BB%8E%E6%83%B3%E6%B3%95%E5%88%B0%E4%B8%8A%E7%BA%BF"><span class="toc-number">4.1.</span> <span class="toc-text">主流程：从想法到上线</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E4%B8%AA%E5%85%A5%E5%8F%A3%EF%BC%88on-ramps%EF%BC%89"><span class="toc-number">4.2.</span> <span class="toc-text">三个入口（on-ramps）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E5%BA%93%E5%81%A5%E5%BA%B7"><span class="toc-number">4.3.</span> <span class="toc-text">代码库健康</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%95%E5%B1%82%E8%AF%8D%E6%B1%87"><span class="toc-number">4.4.</span> <span class="toc-text">底层词汇</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%8127-%E4%B8%AA%E6%8A%80%E8%83%BD%E9%80%90%E4%B8%AA%E8%AF%A6%E8%A7%A3"><span class="toc-number">5.</span> <span class="toc-text">五、27 个技能逐个详解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%85%A5%E5%8F%A3%E4%B8%8E%E9%85%8D%E7%BD%AE"><span class="toc-number">5.1.</span> <span class="toc-text">1. 入口与配置</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#setup-matt-pocock-skills%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.1.1.</span> <span class="toc-text">&#x2F;setup-matt-pocock-skills（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#ask-matt%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.1.2.</span> <span class="toc-text">&#x2F;ask-matt（用户调用）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%8A%8A%E6%83%B3%E6%B3%95%E6%83%B3%E6%B8%85%E6%A5%9A%EF%BC%9AGrilling-%E5%AE%B6%E6%97%8F"><span class="toc-number">5.2.</span> <span class="toc-text">2. 把想法想清楚：Grilling 家族</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#grilling%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.2.1.</span> <span class="toc-text">&#x2F;grilling（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#grill-me%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.2.2.</span> <span class="toc-text">&#x2F;grill-me（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#grill-with-docs%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.2.3.</span> <span class="toc-text">&#x2F;grill-with-docs（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#domain-modeling%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.2.4.</span> <span class="toc-text">&#x2F;domain-modeling（模型调用）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E4%BB%8E%E5%AF%B9%E8%AF%9D%E5%88%B0%E8%A7%84%E6%A0%BC%E5%92%8C%E4%BB%BB%E5%8A%A1%E5%8D%95"><span class="toc-number">5.3.</span> <span class="toc-text">3. 从对话到规格和任务单</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#to-spec%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.3.1.</span> <span class="toc-text">&#x2F;to-spec（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#to-tickets%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.3.2.</span> <span class="toc-text">&#x2F;to-tickets（用户调用）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%AE%9E%E7%8E%B0%EF%BC%9A%E5%86%99%E4%BB%A3%E7%A0%81%E3%80%81%E5%AE%A1%E6%9F%A5%E3%80%81%E6%8F%90-PR"><span class="toc-number">5.4.</span> <span class="toc-text">4. 实现：写代码、审查、提 PR</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#implement%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.4.1.</span> <span class="toc-text">&#x2F;implement（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#implement-spec%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.4.2.</span> <span class="toc-text">&#x2F;implement-spec（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#tdd%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.4.3.</span> <span class="toc-text">&#x2F;tdd（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#code-review%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.4.4.</span> <span class="toc-text">&#x2F;code-review（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#pr%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.4.5.</span> <span class="toc-text">&#x2F;pr（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#prototype%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.4.6.</span> <span class="toc-text">&#x2F;prototype（模型调用）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E6%94%B6%E5%B0%BE"><span class="toc-number">5.5.</span> <span class="toc-text">5. 收尾</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#retro%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.5.1.</span> <span class="toc-text">&#x2F;retro（用户调用）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E4%B8%89%E4%B8%AA%E5%85%A5%E5%8F%A3"><span class="toc-number">5.6.</span> <span class="toc-text">6. 三个入口</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#triage%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.6.1.</span> <span class="toc-text">&#x2F;triage（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#diagnosing-bugs%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.6.2.</span> <span class="toc-text">&#x2F;diagnosing-bugs（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#wayfinder%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.6.3.</span> <span class="toc-text">&#x2F;wayfinder（用户调用）</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-%E4%BB%A3%E7%A0%81%E5%BA%93%E5%81%A5%E5%BA%B7%E4%B8%8E%E8%AE%BE%E8%AE%A1%E8%AF%8D%E6%B1%87"><span class="toc-number">5.7.</span> <span class="toc-text">7. 代码库健康与设计词汇</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#improve-codebase-architecture%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.7.1.</span> <span class="toc-text">&#x2F;improve-codebase-architecture（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#codebase-design%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">5.7.2.</span> <span class="toc-text">&#x2F;codebase-design（模型调用）</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E6%95%88%E7%8E%87%E4%B8%8E%E9%80%9A%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%B5%81%EF%BC%9AProductivity-%E7%B1%BB"><span class="toc-number">6.</span> <span class="toc-text">六、效率与通用工作流：Productivity 类</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#handoff%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.1.</span> <span class="toc-text">&#x2F;handoff（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#research%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.2.</span> <span class="toc-text">&#x2F;research（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#to-questionnaire%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.3.</span> <span class="toc-text">&#x2F;to-questionnaire（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#wizard%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.4.</span> <span class="toc-text">&#x2F;wizard（模型调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#wait-what%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.5.</span> <span class="toc-text">&#x2F;wait-what（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#teach%EF%BC%88%E7%94%A8%E6%88%B7%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.6.</span> <span class="toc-text">&#x2F;teach（用户调用）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#writing-for-agents%EF%BC%88%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%EF%BC%89"><span class="toc-number">6.7.</span> <span class="toc-text">&#x2F;writing-for-agents（模型调用）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E9%98%B6%E6%AE%B5%E8%BE%B9%E7%95%8C%EF%BC%9A%E4%BC%9A%E8%AF%9D%E8%AF%A5%E7%BB%A7%E7%BB%AD%E3%80%81%E6%B8%85%E7%A9%BA%E8%BF%98%E6%98%AF%E5%8E%8B%E7%BC%A9"><span class="toc-number">7.</span> <span class="toc-text">七、阶段边界：会话该继续、清空还是压缩</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E4%B8%80%E6%9D%A1%E5%AE%8C%E6%95%B4%E7%9A%84%E7%A4%BA%E4%BE%8B%E6%B5%81%E7%A8%8B"><span class="toc-number">8.</span> <span class="toc-text">八、一条完整的示例流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E4%B8%8A%E6%89%8B%E5%BB%BA%E8%AE%AE%E5%92%8C%E5%B8%B8%E8%A7%81%E5%9D%91"><span class="toc-number">9.</span> <span class="toc-text">九、上手建议和常见坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E6%80%BB%E7%BB%93"><span class="toc-number">10.</span> <span class="toc-text">十、总结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img src="/img/posts/mattpocock-skills.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</a><time datetime="2026-12-17T09:33:00.000Z" title="发表于 2026-12-17 17:33:00">2026-12-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用"><img src="https://fastly.jsdelivr.net/gh/jerryc127/CDN@latest/cover/default_bg.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="天气插件使用" loading='lazy'/></a><div class="content"><a class="title" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用">天气插件使用</a><time datetime="2023-05-30T08:25:46.000Z" title="发表于 2023-05-30 16:25:46">2023-05-30</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/03/20/MockJs%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95/" title="MockJs基本语法"><img src="/img/posts/MockJs.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="MockJs基本语法" loading='lazy'/></a><div class="content"><a class="title" href="/2023/03/20/MockJs%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95/" title="MockJs基本语法">MockJs基本语法</a><time datetime="2023-03-20T08:25:47.000Z" title="发表于 2023-03-20 16:25:47">2023-03-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/03/15/%E6%96%87%E5%AD%97%E9%80%82%E9%85%8D%E8%83%8C%E6%99%AF/" title="文字适配背景"><img src="/img/posts/test-fit-background.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="文字适配背景" loading='lazy'/></a><div class="content"><a class="title" href="/2023/03/15/%E6%96%87%E5%AD%97%E9%80%82%E9%85%8D%E8%83%8C%E6%99%AF/" title="文字适配背景">文字适配背景</a><time datetime="2023-03-15T08:52:36.000Z" title="发表于 2023-03-15 16:52:36">2023-03-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2022/12/07/JS%E5%90%91%E9%A1%B5%E9%9D%A2%E6%B7%BB%E5%8A%A0%E6%A0%B7%E5%BC%8F%E8%A1%A8%EF%BC%8C%E5%85%A8%E5%B1%80%E8%A6%86%E7%9B%96%E6%A0%B7%E5%BC%8F/" title="JS向页面添加样式表，全局覆盖样式"><img src="/img/posts/css.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="JS向页面添加样式表，全局覆盖样式" loading='lazy'/></a><div class="content"><a class="title" href="/2022/12/07/JS%E5%90%91%E9%A1%B5%E9%9D%A2%E6%B7%BB%E5%8A%A0%E6%A0%B7%E5%BC%8F%E8%A1%A8%EF%BC%8C%E5%85%A8%E5%B1%80%E8%A6%86%E7%9B%96%E6%A0%B7%E5%BC%8F/" title="JS向页面添加样式表，全局覆盖样式">JS向页面添加样式表，全局覆盖样式</a><time datetime="2022-12-07T03:48:21.000Z" title="发表于 2022-12-07 11:48:21">2022-12-07</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2020 - 2026 By Coder Long</span></div><div class="footer_custom_text">已运行0年0月0天0时0分0秒</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'm6r4F1tMJtC9eHc3CQz3o4Fx-gzGzoHsz',
+      appKey: 'eK6TQNKz7rBOUiUrG4XaP8Tx',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script src="/js/footer_runtimeshow.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script>(function(){var src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05",init={"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"/live2dw/assets/shizuku.model.json"},"display":{"position":"left","width":150,"height":300,"hOffset":40},"mobile":{"show":false},"react":{"opacity":0.9}};function run(){var s=document.createElement('script');s.src=src;s.onload=function(){L2Dwidget.init(init)};document.body.appendChild(s)}function idle(){if(window.requestIdleCallback){window.requestIdleCallback(run,{timeout:3000})}else{setTimeout(run,1500)}}if(document.readyState==='complete'){idle()}else{window.addEventListener('load',idle)}})();</script></body></html>
