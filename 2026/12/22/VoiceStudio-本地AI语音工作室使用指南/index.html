@@ -1,0 +1,616 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代 | Coder Long</title><meta name="author" content="Coder Long"><meta name="copyright" content="Coder Long"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="VoiceStudio 是一个完全本地的开源语音工作室：语音克隆、声音设计、视频配音、听写转录、有声书一应俱全，自带几十种 TTS&#x2F;ASR 引擎、MCP 服务与本地 API，AGPL-3.0 许可。本文整理它的能力清单、各平台安装命令、引擎与模型选择、硬件与性能调优、自动化接入方式，以及许可证上容易踩的坑。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代">
+<meta property="og:url" content="https://coder-long.github.io/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html">
+<meta property="og:site_name" content="Coder Long">
+<meta property="og:description" content="VoiceStudio 是一个完全本地的开源语音工作室：语音克隆、声音设计、视频配音、听写转录、有声书一应俱全，自带几十种 TTS&#x2F;ASR 引擎、MCP 服务与本地 API，AGPL-3.0 许可。本文整理它的能力清单、各平台安装命令、引擎与模型选择、硬件与性能调优、自动化接入方式，以及许可证上容易踩的坑。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://coder-long.github.io/img/posts/voicestudio.webp">
+<meta property="article:published_time" content="2026-12-22T06:20:00.000Z">
+<meta property="article:author" content="Coder Long">
+<meta property="article:tag" content="AI工具">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="TTS">
+<meta property="article:tag" content="开源项目">
+<meta property="article:tag" content="语音克隆">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://coder-long.github.io/img/posts/voicestudio.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代",
+  "url": "https://coder-long.github.io/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/",
+  "image": "https://coder-long.github.io/img/posts/voicestudio.webp",
+  "datePublished": "2026-12-22T06:20:00.000Z",
+  "dateModified": "2026-12-22T06:20:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Coder Long",
+      "url": "https://coder-long.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/cat.webp"><link rel="canonical" href="https://coder-long.github.io/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a41699774b2d3b5a7b9bac6f0ecf7390";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+btf.addGlobalFn('pjaxComplete', () => {
+  _hmt.push(['_trackPageview',window.location.pathname])
+}, 'baidu_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/lib/duotone-sea.css"><link rel="stylesheet" href="/css/iconfont/iconfont.css"><link rel="stylesheet" href="/css/styles/style.min.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">19</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/posts/voicestudio.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Coder Long</span></a><a class="nav-page-title" href="/"><span class="site-name">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon far fa-calendar-alt"></i><span class="post-meta-label">发表于</span><time datetime="2026-12-22T06:20:00.000Z" title="发表于 2026-12-22 14:20:00">2026-12-22</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">4092</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>17 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>仓库地址：<a target="_blank" rel="noopener" href="https://github.com/debpalash/VoiceStudio">https://github.com/debpalash/VoiceStudio</a></p>
+<p>把云端的语音能力搬到本机，这两年一直是开源社区最拥挤的赛道之一。VoiceStudio 是其中野心最大的一批：它不满足于做一个 TTS 脚本，而是把”语音克隆 + 声音设计 + 视频配音 + 听写转录 + 有声书 + 音乐生成”整套做成一个桌面应用，后端架一个本地服务，再往前挂 MCP 和本地 API 给 agent 用。</p>
+<p>官方对自己的定义只有一句话：<strong>开源的、完全本地的 ElevenLabs 替代品——语音克隆、声音设计、视频配音、听写、转录和有声书，646 种语言</strong>（646 这个数字来自其转录能力的官方口径）。</p>
+<h2 id="一、它到底由哪几部分组成"><a href="#一、它到底由哪几部分组成" class="headerlink" title="一、它到底由哪几部分组成"></a>一、它到底由哪几部分组成</h2><p>别把它当单一软件看，VoiceStudio 是三层：</p>
+<ol>
+<li><strong>桌面应用</strong>：Electron 重写（0.5.3 之前是 Tauri），界面支持 50 种语言，Windows &#x2F; macOS &#x2F; Linux 都有安装包。</li>
+<li><strong>本地后端</strong>：Python，真正的脏活都在这层——模型加载、推理调度、字幕时间轴、翻译。默认监听 <code>127.0.0.1:3900</code>。</li>
+<li><strong>手机端</strong>：Android 10+ 和 iOS &#x2F; iPadOS 17+，模型下载完之后<strong>离线可用</strong>，录音和克隆在手机上处理，数据不出设备。</li>
+</ol>
+<p>核心原则是 <strong>local-first</strong>：免费版不需要账号，不联网也能跑，只有在你主动触发时才会联网（检查更新、下载模型）。这一点和”本地壳 + 云端推理”的假本地应用有本质区别。</p>
+<h2 id="二、能做什么"><a href="#二、能做什么" class="headerlink" title="二、能做什么"></a>二、能做什么</h2><table>
+<thead>
+<tr>
+<th>功能</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>语音克隆</strong></td>
+<td>用一段干净的参考录音，生成一个可以念任意文本的声音配置</td>
+</tr>
+<tr>
+<td><strong>声音设计</strong></td>
+<td>用自然语言描述（性别、年龄、音高、风格、口音）直接”造”一个声音，不需要参考音频</td>
+</tr>
+<tr>
+<td><strong>视频配音</strong></td>
+<td>转录 → 翻译 → 重新配音，输出语音按原视频时间轴对齐，支持多说话人</td>
+</tr>
+<tr>
+<td><strong>听写与转录</strong></td>
+<td>悬浮的听写小窗 + 本地转录，历史记录可搜索</td>
+</tr>
+<tr>
+<td><strong>有声书 &#x2F; 批量</strong></td>
+<td>长篇文本按章节生成，任务进队列，适合几十上百段的长活</td>
+</tr>
+<tr>
+<td><strong>音乐生成</strong></td>
+<td>「Music → Make Music」里接 ACE Music，本地生成伴奏或歌曲</td>
+</tr>
+<tr>
+<td><strong>人声分离</strong></td>
+<td>提取人声&#x2F;背景音，给配音流程服务</td>
+</tr>
+<tr>
+<td><strong>说话人区分</strong></td>
+<td>一段多人录音里自动识别出谁在说话</td>
+</tr>
+<tr>
+<td><strong>工程化能力</strong></td>
+<td>GPU 自动检测、远程模型下载、AI 水印、批量队列，以及后文要讲的 MCP 服务与本地 API</td>
+</tr>
+</tbody></table>
+<p>语音克隆有个容易被忽略的细节：<strong>克隆需要参考音频对应的文本（Transcript）</strong>。如果你没填，应用会自动跑一次 Whisper 转写并保存回该声音配置；早期版本这里每次生成都会重跑一遍（官方 issue #1032 里那个”更新后变慢、CPU 100%”的经典回归就是从这来的），现在只跑一次，但被手改过或导入的旧配置仍会每次都付这笔 ASR 开销。</p>
+<h2 id="三、和-ElevenLabs-这类云端服务差在哪"><a href="#三、和-ElevenLabs-这类云端服务差在哪" class="headerlink" title="三、和 ElevenLabs 这类云端服务差在哪"></a>三、和 ElevenLabs 这类云端服务差在哪</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>VoiceStudio（本地）</th>
+<th>云端 TTS（如 ElevenLabs）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>花钱方式</td>
+<td>软件免费，电费&#x2F;硬件自付</td>
+<td>按字符或订阅计费</td>
+</tr>
+<tr>
+<td>隐私</td>
+<td>音频、克隆样本、生成结果都在本机</td>
+<td>语音素材必须上传</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td>取决于你的显卡，首次加载约 8 秒</td>
+<td>稳定、由服务商保证</td>
+</tr>
+<tr>
+<td>弱硬件表现</td>
+<td>CPU 也能跑，但官方文档说比 GPU <strong>慢 10–50 倍</strong></td>
+<td>无感</td>
+</tr>
+<tr>
+<td>语言</td>
+<td>官方口径 646 种（转录侧）</td>
+<td>通常几十种</td>
+</tr>
+<tr>
+<td>模型选择</td>
+<td>几十个引擎、自己换模型</td>
+<td>服务商定死</td>
+</tr>
+<tr>
+<td>授权限制</td>
+<td>模型权重各自有许可证，默认权重<strong>非商用</strong></td>
+<td>按订阅条款</td>
+</tr>
+</tbody></table>
+<p>说句公道话，这不是全面胜出。<strong>本地方案换来的代价是”运维自己的推理栈”</strong>：显存管理、引擎兼容、驱动翻车，最后都会变成你的时间成本。</p>
+<h2 id="四、安装：按平台挑一行命令"><a href="#四、安装：按平台挑一行命令" class="headerlink" title="四、安装：按平台挑一行命令"></a>四、安装：按平台挑一行命令</h2><p>所有安装包都在 <a target="_blank" rel="noopener" href="https://github.com/debpalash/VoiceStudio/releases/latest">latest release</a>，Docker 镜像走 GHCR。</p>
+<p><strong>macOS（13.3+，Apple Silicon）</strong></p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs sh">brew tap debpalash/tap<br>brew trust --cask debpalash/tap/voicestudio<br>brew install --cask debpalash/tap/voicestudio<br></code></pre></td></tr></table></figure>
+
+<p>也可以下 DMG，或者一行脚本：<code>curl -fsSL https://voicestudio.sh/install | sh</code>。Intel Mac 只支持”界面在本机、后端连另一台电脑”，属于受限方案。</p>
+<p><strong>Windows（10&#x2F;11 x64）</strong></p>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs powershell"><span class="hljs-built_in">irm</span> https://voicestudio.sh/install.ps1 | <span class="hljs-built_in">iex</span><br></code></pre></td></tr></table></figure>
+
+<p>也可以在 Microsoft Store 装。AMD 显卡走 ROCm 是 opt-in 的实验路径，只支持部分 RDNA 2 的 RX 6000 系列（<code>gfx1030</code>&#x2F;<code>gfx1031</code>&#x2F;<code>gfx1032</code>），RX 6500 XT 明确被排除在外。</p>
+<p><strong>Linux（x64）</strong></p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-comment"># 一行脚本</span><br>curl -fsSL https://voicestudio.sh/install | sh<br><br><span class="hljs-comment"># Arch / Manjaro</span><br>yay -S voicestudio-bin<br><br><span class="hljs-comment"># Snap（注意开麦克风权限）</span><br><span class="hljs-built_in">sudo</span> snap install voicestudio<br><span class="hljs-built_in">sudo</span> snap connect voicestudio:audio-record<br><br><span class="hljs-comment"># 任意发行版：下 AppImage 后</span><br><span class="hljs-built_in">chmod</span> +x VoiceStudio-*-linux-x64.AppImage<br>./VoiceStudio-*-linux-x64.AppImage<br></code></pre></td></tr></table></figure>
+
+<p>Debian 系直接 <code>sudo apt install ./VoiceStudio-*-linux-x64.deb</code>；NixOS 用户可以用仓库里的 <code>nix develop .#fhs</code> 环境跑源码。Linux 构建要求 glibc 2.35。</p>
+<p><strong>Docker（无 GUI，跑本地服务）</strong></p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs sh"><span class="hljs-built_in">export</span> OMNIVOICE_API_KEY=<span class="hljs-string">&quot;<span class="hljs-subst">$(openssl rand -hex 32)</span>&quot;</span><br>docker run -d --name omnivoice \<br>  -p 127.0.0.1:3900:3900 \<br>  -e OMNIVOICE_API_KEY \<br>  -e OMNIVOICE_DATA_DIR=/app/omnivoice_data \<br>  -v omnivoice-data:/app/omnivoice_data \<br>  ghcr.io/debpalash/voicestudio:stable<br></code></pre></td></tr></table></figure>
+
+<p>打开 <code>http://localhost:3900</code>，用刚才那个 API key 登录。镜像分 CPU &#x2F; NVIDIA CUDA &#x2F; AMD ROCm 三种。</p>
+<p><strong>Android &#x2F; iOS</strong></p>
+<p>Android 10+ 提供 APK、F-Droid 仓库和 Obtainium 三种装法，<code>adb install -r VoiceStudio-*-android.apk</code> 也可以；iOS 17+ 直接在 App Store 装。两端都标注为 Preview。</p>
+<p><strong>从源码跑</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">git <span class="hljs-built_in">clone</span> https://github.com/debpalash/VoiceStudio.git<br><span class="hljs-built_in">cd</span> VoiceStudio<br>bun run dev<br></code></pre></td></tr></table></figure>
+
+<p><code>bun run dev</code> 会先装 JS 依赖，再在需要时装 Python 依赖，然后拉起 Electron。</p>
+<p>顺带一提，仓库专门写了给 coding agent 用的安装文档（<code>docs/install/agent.md</code>），官方给的提示词是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">Install the VoiceStudio app on this device and verify it works, following<br>https://github.com/debpalash/VoiceStudio/blob/main/docs/install/agent.md<br></code></pre></td></tr></table></figure>
+
+<h2 id="五、引擎与模型：几十个后端随你换"><a href="#五、引擎与模型：几十个后端随你换" class="headerlink" title="五、引擎与模型：几十个后端随你换"></a>五、引擎与模型：几十个后端随你换</h2><p>默认引擎就是「VoiceStudio」这个档位，背后是 <strong>k2-fsa&#x2F;OmniVoice</strong>。嫌不够可以在 <strong>Model Manager</strong> 里换，仓库的 <code>docs/feature-catalog.md</code> 列了 21 个语音生成引擎和 10 个转录引擎，挑几个有代表性的：</p>
+<p><strong>语音生成（TTS &#x2F; 克隆）</strong></p>
+<table>
+<thead>
+<tr>
+<th>引擎</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VoiceStudio（OmniVoice）</td>
+<td>默认，开箱即用</td>
+</tr>
+<tr>
+<td>omnivoice-gguf</td>
+<td>GGUF 量化版，支持 Vulkan，AMD &#x2F; Intel &#x2F; NVIDIA 独显都能吃</td>
+</tr>
+<tr>
+<td>CosyVoice 3 &#x2F; CosyVoice 3 GGUF</td>
+<td>中文效果口碑好的那一支，GGUF 版同样支持 Vulkan</td>
+</tr>
+<tr>
+<td>IndexTTS 2.5</td>
+<td>官方标了 ⚡ 的高质量侧车引擎</td>
+</tr>
+<tr>
+<td>Fish Audio Drama 3</td>
+<td>带「笑、耳语」这类行内情感标签，注意它用的是 Fish Audio 社区许可</td>
+</tr>
+<tr>
+<td>MOSS-TTS-v1.5 &#x2F; dots.tts &#x2F; Confucius4-TTS &#x2F; ming-tts</td>
+<td>各有独立指南的新引擎</td>
+</tr>
+<tr>
+<td>KittenTTS &#x2F; Supertonic 3 &#x2F; PocketTTS</td>
+<td>轻量、偏 CPU 友好的档位</td>
+</tr>
+<tr>
+<td>VoxCPM2 &#x2F; MOSS-TTS-Nano &#x2F; GPT-SoVITS &#x2F; MLX-Audio &#x2F; sherpa-onnx</td>
+<td>社区熟悉的老面孔，macOS 上可以用 MLX 那套</td>
+</tr>
+<tr>
+<td>audiocpp &#x2F; audiocpp-dots &#x2F; audiocpp-drama3</td>
+<td>一组 C++ 推理后端</td>
+</tr>
+</tbody></table>
+<p><strong>转录（ASR）</strong>：WhisperX（默认）、Faster-Whisper、PyTorch Whisper、MLX Whisper、Parakeet TDT &#x2F; TDT v3 (MLX)、Moonshine、FunASR、sherpa-onnx（实时听写用）、以及 OpenAI 兼容的服务端点。</p>
+<p>几个实用认知：</p>
+<ul>
+<li><strong>模型不是打包在安装包里的</strong>，应用下载任何模型前都会先问一句，你按需下。</li>
+<li><strong>每个模型都有独立许可证</strong>，Model Manager 里会显示，模型清单在 <code>docs/licensing/model-inventory.md</code>。</li>
+<li><strong>Vulkan 这条路对 AMD &#x2F; Intel 显卡最友好</strong>：Windows 和 Linux x64 安装包直接内置了 OmniVoice GGUF + Vulkan，不用 ROCm 也能跑。Radeon 用户的自检方式是走 <code>Settings → Performance → Processing device → Auto</code>，再到 <code>Settings → Models</code> 跑 <code>Technical details → Self-test</code>，Vulkan 的结果会点名是哪张显卡跑的模型。</li>
+</ul>
+<h2 id="六、硬件与性能：别调错旋钮"><a href="#六、硬件与性能：别调错旋钮" class="headerlink" title="六、硬件与性能：别调错旋钮"></a>六、硬件与性能：别调错旋钮</h2><p>官方 FAQ 的口径很宽松：<strong>约 8GB 内存就能开始，GPU 只是让一切更快</strong>。macOS 走 Metal（MPS），NVIDIA 走 CUDA，AMD 走 ROCm 或 Vulkan，Intel 独显走 XPU&#x2F;Vulkan，什么都没有就 CPU，功能不打折，只是慢。</p>
+<p>官方性能文档直接点名了四个”变慢”的常见原因，值得先看完再动手调参：</p>
+<ol>
+<li><strong>声音配置里 Transcript 是空的</strong> —— 每次生成都在偷偷跑 ASR（见上文）。</li>
+<li><strong>重启后的第一次生成永远最慢</strong> —— 权重懒加载约 8 秒，CUDA 要编 <code>torch.compile</code> 内核，Apple Silicon 要暖 Metal 内核。<strong>从第二次开始计时才公平。</strong></li>
+<li><strong>内存压力</strong> —— 16GB 统一内存的机器上，一边开 40 个浏览器标签一边配音，系统会把模型换进换出，甚至直接杀掉后端（表现为「连不上本地后端」）。</li>
+<li><strong>你以为在用 GPU，其实掉到 CPU 了</strong> —— 驱动更新、CUDA&#x2F;torch 版本错配都会静默降级。三处能看真相：<code>Settings → Performance → Device &amp; compute</code>（显示实时计算设备和 GPU 是否激活）、<code>Settings → Diagnostics → Run self-check</code>（对应 <code>/system/diagnose</code> 接口）、<code>Settings → Models</code>（看当前驻留了什么）。</li>
+</ol>
+<p>几个值真得改、并且能感知到变化的旋钮（写在 <code>~/.config/omnivoice/env</code> 里，安装脚本会创建这个文件）：</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OMNIVOICE_DEVICE</code></td>
+<td><code>auto</code></td>
+<td>强制指定计算设备（<code>cuda</code> &#x2F; <code>rocm</code> &#x2F; <code>xpu</code> &#x2F; <code>mps</code> &#x2F; <code>cpu</code>），环境变量优先于界面里的选择</td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_GPU_WORKERS</code></td>
+<td>自动</td>
+<td>GPU 并发数，按每 5GB 空闲显存给 1 个，上限 4。<strong>10GB 以下的卡和 Apple Silicon 别调大</strong>，官方点明两个任务挤显存正是崩溃主因</td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_FLASHINFER</code></td>
+<td><code>0</code></td>
+<td>CUDA 专用加速解码，官方称约 2 倍；代价是多占大约半个权重大小的显存，显存紧的卡别开</td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_IDLE_TIMEOUT_S</code></td>
+<td><code>900</code></td>
+<td>空闲多久卸载 TTS 模型释放内存；频繁生成就调大，省得每次吃 8 秒冷启动</td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_SINGLE_ENGINE_RESIDENT</code></td>
+<td><code>1</code></td>
+<td>只让一个 TTS 引擎常驻内存；32GB 以上内存的机器可以设 <code>0</code>，换引擎不用重新加载</td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_LLM_CONCURRENCY</code></td>
+<td><code>6</code></td>
+<td>配音时并行翻译的请求数，接口限流就调低</td>
+</tr>
+</tbody></table>
+<p>另外一个反直觉的点：文档提到 <strong>超时是”计算预算”而不是墙钟时间</strong>，排队等 GPU 的时间不算在内，输入每多 40 个字符预算多给 1 秒。CPU 预算按每字符 4 秒算，所以长文本在 CPU 上会给到很高的上限——不要在队列里干等，直接看进度。</p>
+<h2 id="七、自动化：本地-API、MCP-和-Agent-Skills"><a href="#七、自动化：本地-API、MCP-和-Agent-Skills" class="headerlink" title="七、自动化：本地 API、MCP 和 Agent Skills"></a>七、自动化：本地 API、MCP 和 Agent Skills</h2><p>这一节是给工程师看的，也是 VoiceStudio 和”又一个 TTS 前端”拉开差距的地方。</p>
+<h3 id="1-本地-API"><a href="#1-本地-API" class="headerlink" title="1. 本地 API"></a>1. 本地 API</h3><p>后端默认在 <code>127.0.0.1:3900</code>，用 <code>OMNIVOICE_API_KEY</code> 做 Bearer 鉴权。能力发现接口不用猜：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">curl http://127.0.0.1:3900/.well-known/voicestudio-speech<br></code></pre></td></tr></table></figure>
+
+<p>它返回 <code>voicestudio.speech.v1</code> 的文档，里面用相对 URL，所以放在 Tailscale 或反向代理后面也能用。文档里 <code>tts_engines</code> 会告诉你每个引擎支持什么模式（<code>clone</code> &#x2F; <code>design</code> &#x2F; <code>instruct</code> &#x2F; <code>emotion</code> &#x2F; <code>preset_voices</code>）、支持哪些计算平台、大致要多少显存、有没有 <code>min_vram_gb</code> 门槛。</p>
+<p>仓库还带了一个零依赖的 Python 桥，写 hook 或者 TUI 时很方便：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">python -m backend.speech_client capabilities<br>python -m backend.speech_client transcribe recording.wav<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-MCP-服务：让-agent-用你的声音说话"><a href="#2-MCP-服务：让-agent-用你的声音说话" class="headerlink" title="2. MCP 服务：让 agent 用你的声音说话"></a>2. MCP 服务：让 agent 用你的声音说话</h3><p>MCP 服务<strong>直接挂在后端上（<code>/mcp</code>）</strong>，应用一开就有，不用另起进程。常用工具：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>generate_speech</code></td>
+<td>文本转语音，默认用 agent 绑定的声音，也可以传 <code>profile_id</code></td>
+</tr>
+<tr>
+<td><code>clone_voice</code></td>
+<td>参考音频（base64 或受限路径）→ 新声音配置，返回 <code>profile_id</code></td>
+</tr>
+<tr>
+<td><code>design_voice</code> &#x2F; <code>describe_voice</code></td>
+<td>用文字描述生成声音 &#x2F; 把描述映射成设计属性（后者不落盘）</td>
+</tr>
+<tr>
+<td><code>transcribe</code></td>
+<td>音频转文字，646 种语言</td>
+</tr>
+<tr>
+<td><code>list_voices</code> &#x2F; <code>list_languages</code> &#x2F; <code>list_engines</code> &#x2F; <code>list_personalities</code></td>
+<td>枚举可用资源</td>
+</tr>
+<tr>
+<td><code>check_health</code></td>
+<td>后端状态 + 当前 GPU 设备</td>
+</tr>
+<tr>
+<td><code>search_gallery_voices</code></td>
+<td>搜索本地声音库</td>
+</tr>
+<tr>
+<td><code>start_dub_prep</code> + <code>get_job_status</code></td>
+<td>起一个配音准备任务、轮询后台任务状态（<code>pending</code> &#x2F; <code>running</code> &#x2F; <code>done</code> &#x2F; <code>failed</code> &#x2F; <code>cancelled</code>）</td>
+</tr>
+</tbody></table>
+<p>还有几个现成的 prompt：<code>narrate_script</code>（旁白）、<code>dub_video</code>（配音）、<code>clone_voice_from_sample</code>（从样本克隆）。所有工具都带 MCP 注解（<code>readOnlyHint</code> 等），客户端可以自动放行只读工具；官方也明确说<strong>没有一个是破坏性的</strong>，都在本地后端上跑。</p>
+<p>接进 agent 之前，有三个环境变量必须知道：</p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>值</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>OMNIVOICE_MCP_OUTPUT_MODE</code></td>
+<td><code>resources</code>（默认）&#x2F; <code>files</code> &#x2F; <code>both</code></td>
+<td>一个 WAV 转成 base64 塞进上下文非常贵。<code>files</code> 只返回 <code>audio_url</code> 和落盘路径 <code>output_path</code>，<strong>真要给 agent 用就设这个</strong></td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_MCP_BASE_PATH</code></td>
+<td>目录</td>
+<td>文件类参数的安全边界：<code>transcribe(audio_path=…)</code>、<code>clone_voice(ref_audio_path=…)</code>、<code>start_dub_prep(media_path=…)</code> 只允许读这个目录里的东西，<strong>不设的话路径参数直接拒绝</strong></td>
+</tr>
+<tr>
+<td><code>OMNIVOICE_MCP_TIMEOUT_S</code></td>
+<td>秒</td>
+<td>单个工具等待上限；不设就跟随后端自身预算 + 30 秒，且不低于 120 秒</td>
+</tr>
+</tbody></table>
+<p>还有个安全细节值得一提：<code>Settings → Sharing &amp; Remote Access</code> 里有两个开关——<strong>PIN 保护的局域网共享默认开启 MCP 访问</strong>，<strong>私有 Tailscale Serve 默认关闭</strong>。笔记本经常连公共 WiFi 的话，先确认这两项。</p>
+<h3 id="3-官方-Agent-Skills"><a href="#3-官方-Agent-Skills" class="headerlink" title="3. 官方 Agent Skills"></a>3. 官方 Agent Skills</h3><p>仓库已经帮你把 skill 写好：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx skills add debpalash/VoiceStudio<br></code></pre></td></tr></table></figure>
+
+<p>两个 skill：<code>voicestudio</code>（做音频活）和 <code>voicestudio-maintainer</code>（给仓库做维护）。</p>
+<h2 id="八、许可证：这里最容易踩坑"><a href="#八、许可证：这里最容易踩坑" class="headerlink" title="八、许可证：这里最容易踩坑"></a>八、许可证：这里最容易踩坑</h2><p>这是我看完整个 README 觉得最需要单独拉出来讲的一段，因为它有三层互相独立的许可：</p>
+<ol>
+<li><strong>应用代码是 AGPL-3.0</strong>。你可以合法商用，但按 AGPL 的条款，对它的修改和衍生分发要开源。如果产品要闭源交付，AGPL 通常过不了法务。</li>
+<li><strong>模型权重不跟 AGPL 走</strong>。每个模型自己的许可证单独算，<strong>默认的 OmniVoice 权重是 CC-BY-NC，非商用</strong>。官方劝你接商业单之前先在 Model Manager 里把每个模型的许可证看一遍——这句话原封不动写在 README 里，而且加了下划线强调。</li>
+<li><strong>生成物和声音本身</strong>同样受各自条款约束。官方 acceptable-use 要求<strong>只克隆你有授权的声音</strong>；README 结尾的免责声明明确禁止未授权克隆、冒充、诈骗。</li>
+</ol>
+<p>如果确实要用来做客户交付、需要多设备、或者想把你别的 GPU 拉进来干活，官方给了个闭源付费版 <strong>VoiceStudio Pro</strong>——含商业授权、单用户最多 3 台设备、远程 GPU worker、新功能优先。官网当时挂的价格是首发价 99 美元&#x2F;人&#x2F;年，或者 199 美元&#x2F;人一次性买断（原价标 199 &#x2F; 499），带 7 天全额退款。另外还有个「VoiceStudio Cloud」的托管 API 在早鸟申请阶段，尚未上线。</p>
+<h2 id="九、适合谁，不适合谁"><a href="#九、适合谁，不适合谁" class="headerlink" title="九、适合谁，不适合谁"></a>九、适合谁，不适合谁</h2><p><strong>适合</strong></p>
+<ul>
+<li>想做多语言视频配音，但素材（访谈、内部会议、客户资料）不能上传云端</li>
+<li>写小说 &#x2F; 做有声书，需要长文本分章和批量队列</li>
+<li>需要一个能离线工作、能搜历史的听写和转录工具</li>
+<li>想把 TTS 塞进 agent 工作流里（MCP &#x2F; 本地 API 是现成的）</li>
+<li>手上只有 AMD 或 Intel 显卡，想用 Vulkan 跑 GGUF 引擎</li>
+</ul>
+<p><strong>不太适合</strong></p>
+<ul>
+<li>想要零配置、稳定延迟的在线服务体验——那是云端方案的活</li>
+<li>机器内存很小（官方说 8GB 起，但 16GB 才比较从容）、且完全无法接受 CPU 慢速渲染</li>
+<li>要闭源商用交付又不打算买 Pro 的团队</li>
+</ul>
+<h2 id="十、十分钟上手路线"><a href="#十、十分钟上手路线" class="headerlink" title="十、十分钟上手路线"></a>十、十分钟上手路线</h2><ol>
+<li>按第四节挑一行安装命令，装完打开应用。</li>
+<li><code>Settings → Models</code> 下载默认的 OmniVoice 模型（第一次下载大概 2.3GB，应用会先询问）。</li>
+<li><code>Settings → Diagnostics</code> 跑一次 self-check，确认计算设备是 <code>cuda</code> &#x2F; <code>mps</code> &#x2F; <code>vulkan</code>，而不是 <code>cpu</code>——<strong>这一步能省掉后面一半的”怎么这么慢”</strong>。</li>
+<li>进 <strong>Voice cloning</strong>，加一段干净参考录音，把它的 Transcript 填上（或者确认它自动填好了），输入文本生成。</li>
+<li>如果想让 agent 直接调它：设 <code>OMNIVOICE_MCP_OUTPUT_MODE=files</code> 和 <code>OMNIVOICE_MCP_BASE_PATH=&lt;你的目录&gt;</code>，再去 <code>Settings → Sharing &amp; Remote Access</code> 确认 MCP 开关。</li>
+</ol>
+<p>仓库的 <a target="_blank" rel="noopener" href="https://github.com/debpalash/VoiceStudio/blob/main/docs/README.md">文档首页</a> 把「按需求找入口」列得很清楚，踩坑了就先去 <code>docs/install/troubleshooting.md</code>，性能问题看 <code>docs/performance.md</code>——那份文档写得很扎实，比大多数开源项目的性能说明都靠谱。</p>
+<hr>
+<p>关联阅读：<a href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">mattpocock&#x2F;skills 详细使用指南</a>——同样是「把一套可组合的流程交到你手里」的项目。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://coder-long.github.io">Coder Long</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://coder-long.github.io/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">https://coder-long.github.io/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://coder-long.github.io" target="_blank">Coder Long</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/MCP/">MCP</a><a class="post-meta__tags" href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">开源项目</a><a class="post-meta__tags" href="/tags/AI%E5%B7%A5%E5%85%B7/">AI工具</a><a class="post-meta__tags" href="/tags/%E8%AF%AD%E9%9F%B3%E5%85%8B%E9%9A%86/">语音克隆</a><a class="post-meta__tags" href="/tags/TTS/">TTS</a></div><div class="post-share"><div class="social-share" data-image="/img/posts/voicestudio.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img class="cover" src="/img/posts/rea.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/morluto/rea · 官网：rea.tools · npm 包：rea-agents 在别人的应用里看到一个想要的功能，想知道它到底是怎么实现的？过去这意味着打开 Ghidra 或 IDA，一坐几个小时。REA（Reverse Engineer Anything，”逆向一切”）的口号是 “See a feature you like. Understand how it works, down to the binary level.”——把这件事交给你的编程智能体：你用一句话提问，它通过 REA 提供的工具看进应用内部，把功能怎么运作、证据在哪、哪些还没查清楚一起告诉你。 它不是一个反编译器，而是一层编排：把 Hopper、Ghidra、IDA、Kuna、JADX、Frida、浏览器 CDP 这些分析引擎接到一个统一的 MCP server 和 CLI 后面，再配一份教智能体”怎么调查、怎么引用证据、什么时候该停”的工作流。截至本文写作（2026-12-22），GitHub 显示 50.7 万 star、12 万 fork，...</div></div></div></a><a class="pagination-related" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img class="cover" src="/img/posts/mattpocock-skills.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/mattpocock/skills 用 AI 写代码最容易遇到的四个问题：agent 做出来的不是你想要的、说一大堆废话、代码跑不通、最后堆成一团泥。Matt Pocock 的 skills 仓库就是针对这四个问题给出的解法。它的口号是 “Skills for Real Engineers”——不是 vibe coding，而是把几十年软件工程经验压缩成一组小而可组合的技能（skill），让 Claude Code、Codex、Copilot 这类 coding agent 按 disciplined 的流程干活。 这篇文章分三部分：先讲怎么安装和初始化，再讲整套技能的全景图和推荐流程，最后把27 个技能逐个拆开，说清楚每个是什么、什么时候用、怎么用、背后做了什么。 一、这套技能解决什么问题README 里把常见的失败模式归成了四类，每一类对应一个（或一组）技能：    失败模式 根因 对应的技能    Agent 做的不是我想要的 你和 agent 之间有沟通鸿沟 /grill-me、/grill-with-docs   Agen...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img class="cover" src="/img/posts/rea.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-22</div><div class="info-item-2">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/morluto/rea · 官网：rea.tools · npm 包：rea-agents 在别人的应用里看到一个想要的功能，想知道它到底是怎么实现的？过去这意味着打开 Ghidra 或 IDA，一坐几个小时。REA（Reverse Engineer Anything，”逆向一切”）的口号是 “See a feature you like. Understand how it works, down to the binary level.”——把这件事交给你的编程智能体：你用一句话提问，它通过 REA 提供的工具看进应用内部，把功能怎么运作、证据在哪、哪些还没查清楚一起告诉你。 它不是一个反编译器，而是一层编排：把 Hopper、Ghidra、IDA、Kuna、JADX、Frida、浏览器 CDP 这些分析引擎接到一个统一的 MCP server 和 CLI 后面，再配一份教智能体”怎么调查、怎么引用证据、什么时候该停”的工作流。截至本文写作（2026-12-22），GitHub 显示 50.7 万 star、12 万 fork，...</div></div></div></a><a class="pagination-related" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill"><img class="cover" src="/img/posts/awesome-gpt-image-2.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-22</div><div class="info-item-2">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</div></div><div class="info-2"><div class="info-item-1">仓库地址：freestylefly&#x2F;awesome-gpt-image-2 · 在线画廊：gpt-image2.canghe.ai · npm 包：gpt-image-2-style-library GPT-Image2 开放之后，AI 画图的门槛从”能不能出图”变成了”能不能稳定、可控、可复用地出图”。同一个需求，今天生成的排版很漂亮，明天换一句措辞就得到一张杂乱的拼贴板——问题往往不在模型，而在于大多数提示词还是”散文”：一段描述，靠运气。 awesome-gpt-image-2 做的事情，是把散落在社区里的 GPT-Image2 案例逆向成一套结构化资产：546 个案例（每个都附完整提示词和原始出处）、22 套带”防坑指南”的工业级模板，以及一个能装进 Claude Code、Codex、Cursor 的 Agent Skill——gpt-image-2-style-library。它的口号是 Prompt as Code：把散文式提示词压缩成结构化协议，让 agent 和自动化脚本能像调用函数一样复用。 截至本文写作（2026-12-22），仓库 3.68 万 ...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">Coder Long</div><div class="author-info-description">前端方向全栈开发工程师，记录 Web 开发中的学习笔记与踩坑经验。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">19</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/coder-long"><i class="fab fa-github"></i><span>github</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://blog.csdn.net/weixin_45804196" target="_blank" title="CSDN"><i class="iconfont icon-csdn"></i></a></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%AE%83%E5%88%B0%E5%BA%95%E7%94%B1%E5%93%AA%E5%87%A0%E9%83%A8%E5%88%86%E7%BB%84%E6%88%90"><span class="toc-number">1.</span> <span class="toc-text">一、它到底由哪几部分组成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-number">2.</span> <span class="toc-text">二、能做什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%92%8C-ElevenLabs-%E8%BF%99%E7%B1%BB%E4%BA%91%E7%AB%AF%E6%9C%8D%E5%8A%A1%E5%B7%AE%E5%9C%A8%E5%93%AA"><span class="toc-number">3.</span> <span class="toc-text">三、和 ElevenLabs 这类云端服务差在哪</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E8%A3%85%EF%BC%9A%E6%8C%89%E5%B9%B3%E5%8F%B0%E6%8C%91%E4%B8%80%E8%A1%8C%E5%91%BD%E4%BB%A4"><span class="toc-number">4.</span> <span class="toc-text">四、安装：按平台挑一行命令</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E5%BC%95%E6%93%8E%E4%B8%8E%E6%A8%A1%E5%9E%8B%EF%BC%9A%E5%87%A0%E5%8D%81%E4%B8%AA%E5%90%8E%E7%AB%AF%E9%9A%8F%E4%BD%A0%E6%8D%A2"><span class="toc-number">5.</span> <span class="toc-text">五、引擎与模型：几十个后端随你换</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E7%A1%AC%E4%BB%B6%E4%B8%8E%E6%80%A7%E8%83%BD%EF%BC%9A%E5%88%AB%E8%B0%83%E9%94%99%E6%97%8B%E9%92%AE"><span class="toc-number">6.</span> <span class="toc-text">六、硬件与性能：别调错旋钮</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E8%87%AA%E5%8A%A8%E5%8C%96%EF%BC%9A%E6%9C%AC%E5%9C%B0-API%E3%80%81MCP-%E5%92%8C-Agent-Skills"><span class="toc-number">7.</span> <span class="toc-text">七、自动化：本地 API、MCP 和 Agent Skills</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%9C%AC%E5%9C%B0-API"><span class="toc-number">7.1.</span> <span class="toc-text">1. 本地 API</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-MCP-%E6%9C%8D%E5%8A%A1%EF%BC%9A%E8%AE%A9-agent-%E7%94%A8%E4%BD%A0%E7%9A%84%E5%A3%B0%E9%9F%B3%E8%AF%B4%E8%AF%9D"><span class="toc-number">7.2.</span> <span class="toc-text">2. MCP 服务：让 agent 用你的声音说话</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%AE%98%E6%96%B9-Agent-Skills"><span class="toc-number">7.3.</span> <span class="toc-text">3. 官方 Agent Skills</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E8%AE%B8%E5%8F%AF%E8%AF%81%EF%BC%9A%E8%BF%99%E9%87%8C%E6%9C%80%E5%AE%B9%E6%98%93%E8%B8%A9%E5%9D%91"><span class="toc-number">8.</span> <span class="toc-text">八、许可证：这里最容易踩坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E9%80%82%E5%90%88%E8%B0%81%EF%BC%8C%E4%B8%8D%E9%80%82%E5%90%88%E8%B0%81"><span class="toc-number">9.</span> <span class="toc-text">九、适合谁，不适合谁</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E5%8D%81%E5%88%86%E9%92%9F%E4%B8%8A%E6%89%8B%E8%B7%AF%E7%BA%BF"><span class="toc-number">10.</span> <span class="toc-text">十、十分钟上手路线</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill"><img src="/img/posts/awesome-gpt-image-2.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</a><time datetime="2026-12-22T08:00:00.000Z" title="发表于 2026-12-22 16:00:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img src="/img/posts/rea.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</a><time datetime="2026-12-22T07:30:00.000Z" title="发表于 2026-12-22 15:30:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代"><img src="/img/posts/voicestudio.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</a><time datetime="2026-12-22T06:20:00.000Z" title="发表于 2026-12-22 14:20:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img src="/img/posts/mattpocock-skills.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</a><time datetime="2026-12-17T09:33:00.000Z" title="发表于 2026-12-17 17:33:00">2026-12-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用"><img src="/img/home.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="天气插件使用" loading='lazy'/></a><div class="content"><a class="title" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用">天气插件使用</a><time datetime="2023-05-30T08:25:46.000Z" title="发表于 2023-05-30 16:25:46">2023-05-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2020 - 2026 By Coder Long</span></div><div class="footer_custom_text">已运行0年0月0天0时0分0秒</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'm6r4F1tMJtC9eHc3CQz3o4Fx-gzGzoHsz',
+      appKey: 'eK6TQNKz7rBOUiUrG4XaP8Tx',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script src="/js/footer_runtimeshow.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script>(function(){var src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05",init={"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"/live2dw/assets/shizuku.model.json"},"display":{"position":"left","width":150,"height":300,"hOffset":40},"mobile":{"show":false},"react":{"opacity":0.9}};function run(){var s=document.createElement('script');s.src=src;s.onload=function(){L2Dwidget.init(init)};document.body.appendChild(s)}function idle(){if(window.requestIdleCallback){window.requestIdleCallback(run,{timeout:3000})}else{setTimeout(run,1500)}}if(document.readyState==='complete'){idle()}else{window.addEventListener('load',idle)}})();</script></body></html>

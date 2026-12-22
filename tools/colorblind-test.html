@@ -10,9 +10,21 @@
     <script type="module" src="/iframe/colorblind-test/assets/index-D396dghS.js"></script>
   </head>
   <body>
-    <nav><a href="/">← 返回博客</a><span>Coder Long</span></nav>
+    <nav><a id="back-to-blog" href="/">← 返回博客</a><span>Coder Long</span></nav>
     <div id="root"><p role="status">正在加载测试图…</p></div>
     <noscript>请启用 JavaScript 以查看测试图。</noscript>
     <footer>仅供自测参考，不能替代专业色觉检查。</footer>
+    <script>
+      // 从博客页面进入时，「返回博客」回到进入前所在的页面；直接打开或来自站外时仍回首页。
+      (function () {
+        var back = document.getElementById('back-to-blog');
+        if (!document.referrer) return;
+        try {
+          var from = new URL(document.referrer);
+          var isBlogPage = from.origin === location.origin && from.pathname !== location.pathname;
+          if (isBlogPage) back.href = from.href;
+        } catch (e) { /* referrer 无法解析时保持回首页 */ }
+      })();
+    </script>
   </body>
 </html>

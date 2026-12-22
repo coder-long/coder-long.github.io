@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill | Coder Long</title><meta name="author" content="Coder Long"><meta name="copyright" content="Coder Long"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="awesome-gpt-image-2 把 546 个 GPT-Image2 社区案例逆向成 22 套工业级提示词模板，并附带可装进 Claude Code、Codex 的 Agent Skill。本文讲清仓库结构、三种安装方式、六步选模板工作流，并用一张技术沙龙海报走一遍完整示例。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill">
+<meta property="og:url" content="https://coder-long.github.io/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html">
+<meta property="og:site_name" content="Coder Long">
+<meta property="og:description" content="awesome-gpt-image-2 把 546 个 GPT-Image2 社区案例逆向成 22 套工业级提示词模板，并附带可装进 Claude Code、Codex 的 Agent Skill。本文讲清仓库结构、三种安装方式、六步选模板工作流，并用一张技术沙龙海报走一遍完整示例。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://coder-long.github.io/img/posts/awesome-gpt-image-2.webp">
+<meta property="article:published_time" content="2026-12-22T08:00:00.000Z">
+<meta property="article:author" content="Coder Long">
+<meta property="article:tag" content="AI图像生成">
+<meta property="article:tag" content="AI编程">
+<meta property="article:tag" content="Agent Skills">
+<meta property="article:tag" content="开源项目">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://coder-long.github.io/img/posts/awesome-gpt-image-2.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill",
+  "url": "https://coder-long.github.io/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/",
+  "image": "https://coder-long.github.io/img/posts/awesome-gpt-image-2.webp",
+  "datePublished": "2026-12-22T08:00:00.000Z",
+  "dateModified": "2026-12-22T08:00:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Coder Long",
+      "url": "https://coder-long.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/cat.webp"><link rel="canonical" href="https://coder-long.github.io/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a41699774b2d3b5a7b9bac6f0ecf7390";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+btf.addGlobalFn('pjaxComplete', () => {
+  _hmt.push(['_trackPageview',window.location.pathname])
+}, 'baidu_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/lib/duotone-sea.css"><link rel="stylesheet" href="/css/iconfont/iconfont.css"><link rel="stylesheet" href="/css/styles/style.min.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">19</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/posts/awesome-gpt-image-2.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Coder Long</span></a><a class="nav-page-title" href="/"><span class="site-name">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon far fa-calendar-alt"></i><span class="post-meta-label">发表于</span><time datetime="2026-12-22T08:00:00.000Z" title="发表于 2026-12-22 16:00:00">2026-12-22</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3927</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>16 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>仓库地址：<a target="_blank" rel="noopener" href="https://github.com/freestylefly/awesome-gpt-image-2">freestylefly&#x2F;awesome-gpt-image-2</a> · 在线画廊：<a target="_blank" rel="noopener" href="https://gpt-image2.canghe.ai/">gpt-image2.canghe.ai</a> · npm 包：<a target="_blank" rel="noopener" href="https://www.npmjs.com/package/gpt-image-2-style-library"><code>gpt-image-2-style-library</code></a></p>
+<p>GPT-Image2 开放之后，AI 画图的门槛从”能不能出图”变成了”能不能稳定、可控、可复用地出图”。同一个需求，今天生成的排版很漂亮，明天换一句措辞就得到一张杂乱的拼贴板——问题往往不在模型，而在于大多数提示词还是”散文”：一段描述，靠运气。</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/freestylefly/awesome-gpt-image-2">awesome-gpt-image-2</a> 做的事情，是把散落在社区里的 GPT-Image2 案例逆向成一套结构化资产：546 个案例（每个都附完整提示词和原始出处）、22 套带”防坑指南”的工业级模板，以及一个能装进 Claude Code、Codex、Cursor 的 Agent Skill——<code>gpt-image-2-style-library</code>。它的口号是 <strong>Prompt as Code</strong>：把散文式提示词压缩成结构化协议，让 agent 和自动化脚本能像调用函数一样复用。</p>
+<p>截至本文写作（2026-12-22），仓库 3.68 万 star、3,480 fork，MIT 协议，2026 年 4 月创建，最近一次提交在 12 月 17 日。本文基于仓库当日最新版和 npm 1.0.4 包整理，安装命令在 Ubuntu + Node 24.22.1 上验证，哪些实测、哪些按 README 整理，文中逐一标明。</p>
+<h2 id="一、仓库里有什么"><a href="#一、仓库里有什么" class="headerlink" title="一、仓库里有什么"></a>一、仓库里有什么</h2><p>打开仓库，值得花时间的其实是四样东西。</p>
+<p><img src="/img/posts/awesome-gpt-image-2-banner.webp" alt="awesome-gpt-image-2 项目 Banner：GPT-Image2 Prompt System" loading='lazy'></p>
+<p><strong>1. 案例库（546 个）</strong>。<code>data/cases.json</code> 是唯一数据源，每条记录包含标题、效果图、完整提示词、原始出处（作者主页或原帖链接）、所属类别、风格标签和场景标签。案例分 13 个类别：海报与排版 91 个、摄影与写实 78 个、UI 与界面 66 个、插画与艺术 65 个、图表与信息可视化 57 个、商品与电商 43 个、人物与角色 33 个、其他应用场景 24 个、场景与叙事 22 个、历史与古风 16 个、品牌与标志 26 个、建筑与空间 13 个、文档与出版物 12 个。很多提示词是中英双语对照，照抄就能用。README 首页的分类表里”UI 与界面 68、图表 58”两个数字略旧，以数据文件为准。</p>
+<p><strong>2. 模板（22 套）</strong>。<code>docs/templates.md</code> 把案例里反复出现的结构提炼成可填空的模板。以海报类为例，常规模板只有五行：主题、主视觉、版式、色彩、输出；而”概念字体海报”模板则是一段三百多词的英文约束，精确到”标题必须成为海报的主视觉结构、不要 moodboard、不要拼贴”。每套模板后面都跟着防坑清单，这是最值得读的部分。</p>
+<p>一个细节：<code>docs/templates.md</code> 开头的介绍文字还写着”393 个案例、21 套模板”，而实际数据和 Skill 参考库已经是 546 个案例、22 套模板。看数字以首页徽章和 <code>data/</code> 目录为准。</p>
+<p><strong>3. Agent Skill（本文重点）</strong>。<code>agents/skills/gpt-image-2-style-library/</code> 是一个标准结构的 Skill 目录，装进 agent 之后，它会按库里的类别、风格、场景标签替你选模板、组装提示词。第二节起详细讲。</p>
+<p><strong>4. 在线画廊</strong>。<a target="_blank" rel="noopener" href="https://gpt-image2.canghe.ai/">gpt-image2.canghe.ai</a> 把案例库做成了可浏览的产品页：按风格和场景筛选、一键复制完整提示词、登录 Google 账号后可以直接试生成。另外新增了 GPT Image 2.5 对比专区，用同一提示词对比 Sunburst 和 Flare 两个模型的效果，适合决定用哪个模型时参考。</p>
+<p><img src="/img/posts/awesome-gpt-image-2-gallery.webp" alt="GPT-Image2 在线画廊 gpt-image2.canghe.ai 的页面预览" loading='lazy'></p>
+<h2 id="二、Skill-是做什么的（以及不做什么）"><a href="#二、Skill-是做什么的（以及不做什么）" class="headerlink" title="二、Skill 是做什么的（以及不做什么）"></a>二、Skill 是做什么的（以及不做什么）</h2><p>先把边界说清楚，免得期望错位。</p>
+<p><strong>它做</strong>：读懂你的出图意图，从 22 套模板里挑出最合适的一套（或者给你 2-3 个候选），然后按固定结构组装出一段可直接复制的 GPT-Image2 提示词，附上模板名和参考案例编号。</p>
+<p><strong>它不做</strong>：不生成图片，不调用任何 API，不需要 API Key。整个 Skill 就是一个 <code>SKILL.md</code>（工作流指令）加一个 <code>references/style-library.md</code>（参考索引），没有任何需要运行的逻辑代码——目录里的 <code>bin/install.mjs</code> 只是安装器。</p>
+<p>所以它的价值在于”提示词工程质量”：把你在画廊里翻半天、手工拼提示词的过程，变成一句需求加一次确认。</p>
+<h2 id="三、三种安装方式"><a href="#三、三种安装方式" class="headerlink" title="三、三种安装方式"></a>三、三种安装方式</h2><p>三种方式装进去的内容完全一样（我对比了 npm 上的 1.0.4 包和仓库最新版，<code>SKILL.md</code> 和参考库逐字节一致），区别只在来源和更新方式。按你用的工具选一种即可。</p>
+<h3 id="方式一：npx-skills-add（推荐，直接从-GitHub-拉最新）"><a href="#方式一：npx-skills-add（推荐，直接从-GitHub-拉最新）" class="headerlink" title="方式一：npx skills add（推荐，直接从 GitHub 拉最新）"></a>方式一：<code>npx skills add</code>（推荐，直接从 GitHub 拉最新）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 装到 Claude Code 和 Codex</span><br>npx skills add freestylefly/awesome-gpt-image-2 --skill gpt-image-2-style-library --agent claude-code codex --global --<span class="hljs-built_in">yes</span> --copy<br><br><span class="hljs-comment"># 装到本机所有受支持的 agent（Cursor、Gemini CLI、Copilot 等）</span><br>npx skills add freestylefly/awesome-gpt-image-2 --global --all --copy<br></code></pre></td></tr></table></figure>
+
+<p>几个参数的含义：<code>--skill</code> 指定仓库里的技能名；<code>--agent</code> 指定目标 agent；<code>--global</code> 装到用户目录而不是当前项目（Claude Code 是 <code>~/.claude/skills/</code>，Codex、Cursor 等是 <code>~/.agents/skills/</code>）；<code>--copy</code> 复制文件而不是建立符号链接，适合不支持符号链接的环境；<code>--yes</code> 跳过确认。不加 <code>--agent</code> 时会交互式询问。</p>
+<blockquote>
+<p>这一条按 README 和 <code>skills</code> CLI 的文档整理，未在本机实测（它会写入你的用户目录）。</p>
+</blockquote>
+<h3 id="方式二：Claude-Code-插件市场"><a href="#方式二：Claude-Code-插件市场" class="headerlink" title="方式二：Claude Code 插件市场"></a>方式二：Claude Code 插件市场</h3><p>在 Claude Code 里执行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">/plugin marketplace add freestylefly/awesome-gpt-image-2<br>/plugin install gpt-image-2-style-library@awesome-gpt-image-2<br></code></pre></td></tr></table></figure>
+
+<p>仓库根目录的 <code>.claude-plugin/marketplace.json</code> 把整个仓库注册为一个插件市场，插件名就是 <code>gpt-image-2-style-library</code>。这种方式的好处是可以借 Claude Code 的插件机制统一更新。同样未实测。</p>
+<h3 id="方式三：npm-CLI"><a href="#方式三：npm-CLI" class="headerlink" title="方式三：npm CLI"></a>方式三：npm CLI</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs bash">npm install -g gpt-image-2-style-library<br>gpt-image-2-style-library install all<br></code></pre></td></tr></table></figure>
+
+<p><code>install</code> 后面的目标可以是 <code>codex</code>、<code>claude-code</code>（别名 <code>claude</code>）、<code>agents</code>（共享目录，别名 <code>shared</code>）或 <code>all</code>（默认）。安装位置：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>安装目录</th>
+<th>改位置用的环境变量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>codex</code></td>
+<td><code>~/.codex/skills/</code></td>
+<td><code>CODEX_HOME</code></td>
+</tr>
+<tr>
+<td><code>claude-code</code></td>
+<td><code>~/.claude/skills/</code></td>
+<td><code>CLAUDE_CONFIG_DIR</code>（旧写法 <code>CLAUDE_HOME</code> 仍兼容）</td>
+</tr>
+<tr>
+<td><code>agents</code></td>
+<td><code>~/.agents/skills/</code></td>
+<td><code>AGENTS_HOME</code></td>
+</tr>
+</tbody></table>
+<p>安装器做的事很简单：把包里的 <code>SKILL.md</code>、<code>references/</code>、<code>assets/</code>、<code>agents/</code> 四项复制到 <code>&lt;目标目录&gt;/gpt-image-2-style-library/</code>，复制前会先删掉同名目录——也就是说，如果你手动改过本地文件，重装会被覆盖。</p>
+<p>我把 1.0.4 的包下载后，把三个环境变量指向临时目录跑了一遍：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">Installed gpt-image-2-style-library for Codex: /tmp/skilltest/codex-home/skills/gpt-image-2-style-library<br>Installed gpt-image-2-style-library for Claude Code: /tmp/skilltest/claude-home/skills/gpt-image-2-style-library<br>Installed gpt-image-2-style-library for Shared agent skills: /tmp/skilltest/agents-home/skills/gpt-image-2-style-library<br></code></pre></td></tr></table></figure>
+
+<p>三个目标全部成功；传错目标名会打印用法并以非零状态退出，不会误装。</p>
+<h2 id="四、装好之后怎么用"><a href="#四、装好之后怎么用" class="headerlink" title="四、装好之后怎么用"></a>四、装好之后怎么用</h2><p>Skill 的 <code>description</code> 写明了触发条件：当 agent 需要创建、改写、分类或改进图像生成提示词时。所以有两种用法：</p>
+<ul>
+<li><strong>点名调用</strong>：在对话里直接说，<code>用 gpt-image-2-style-library 技能生成城市生命系统图谱</code>（这是 <code>SKILL.md</code> 自带的示例请求）。Claude Code 里也可以用 <code>/gpt-image-2-style-library</code> 点名。</li>
+<li><strong>自然触发</strong>：直接描述需求，比如”帮我写一段 GPT-Image2 的提示词，做一张产品详情页”，agent 根据 description 自动匹配。</li>
+</ul>
+<p>Codex 用户会在技能列表里看到它显示为 “GPT-Image2 Style Library”，默认提示词是 “Use the GPT-Image2 style library to create a production-ready image prompt.”</p>
+<p>上面第一条请求的产出，就是 <code>SKILL.md</code> 里那张「城市生命系统图谱」——本文封面用的也是它。</p>
+<h2 id="五、它的工作流：六步把一句需求变成提示词"><a href="#五、它的工作流：六步把一句需求变成提示词" class="headerlink" title="五、它的工作流：六步把一句需求变成提示词"></a>五、它的工作流：六步把一句需求变成提示词</h2><p><code>SKILL.md</code> 定义了六步。理解这六步，你就知道该怎么描述需求才能让它选准。</p>
+<ol>
+<li><strong>识别语言</strong>：你用中文提问，它就用中文回答，最终提示词默认也用中文（英文提问则默认英文，可以要求切换）。</li>
+<li><strong>识别目标类型</strong>：判断你要的是产品、海报、UI、信息图、品牌、摄影、插画、角色、场景、历史题材、文档还是特殊任务。</li>
+<li><strong>按顺序匹配</strong>：先匹配模板类别，再匹配视觉风格标签，然后是场景标签，最后找最接近的示例案例。这个顺序很重要——“做什么”永远优先于”什么风格”。</li>
+<li><strong>决定模板</strong>：只有一套明显最合适就直接用；有几套都说得通，就列出 2-3 个候选并附简短理由，让你选。</li>
+<li><strong>组装提示词</strong>：按固定六个区块生成——主题与任务、构图与版式、视觉风格与材质、文字与标签要求、比例与输出格式、约束与负面细节。</li>
+<li><strong>附上出处</strong>：输出里包含选中的模板名和有用的示例案例编号，方便你去画廊对照效果。</li>
+</ol>
+<p>几条默认规则同样值得记住：提示词一定放在最前面、可直接复制；约束要具体（精确文字、比例、可读标签、层级、要避免的瑕疵）；一次要多个方案时，复用同一套模板，只变主体、构图、配色和场景。</p>
+<h3 id="参考库里有什么"><a href="#参考库里有什么" class="headerlink" title="参考库里有什么"></a>参考库里有什么</h3><p><code>references/style-library.md</code> 由 <code>data/style-library.json</code> 自动生成（贡献者改完数据跑 <code>npm run generate:style-skill</code> 即可重建），结构是四层：</p>
+<ul>
+<li><strong>22 套模板</strong>：每套包含 ID、类别、风格标签、场景标签、封面案例、模板原文链接、示例案例编号、”何时使用”和中英双语的操作指引与防坑清单。例如 <code>ui-screenshot-system</code>、<code>infographic-engine</code>、<code>poster-layout-system</code>、<code>product-commerce-visual</code>、<code>brand-identity-package</code>、<code>realistic-photography</code>、<code>character-design-sheet</code>、<code>scene-storytelling</code>、<code>document-publishing</code> 等，覆盖全部 13 个类别。</li>
+<li><strong>13 个类别</strong>：与画廊的 13 个分类一一对应。</li>
+<li><strong>19 个风格标签</strong>：3D、建筑、品牌、角色、图表、古典、插画、信息图、海报、商品、写实、界面等。其中 <code>Product</code> 与 <code>Products</code>、<code>Character</code> 与 <code>Characters</code> 各有一对重复，不影响使用。</li>
+<li><strong>10 个场景标签</strong>：创意、科技、商业、教育、社媒、时尚、食品、旅行、叙事、历史。</li>
+</ul>
+<h2 id="六、端到端示例：给一场技术沙龙生成海报提示词"><a href="#六、端到端示例：给一场技术沙龙生成海报提示词" class="headerlink" title="六、端到端示例：给一场技术沙龙生成海报提示词"></a>六、端到端示例：给一场技术沙龙生成海报提示词</h2><p>下面按 Skill 的工作流走一遍，可以看到每一步在做什么。假设需求是：</p>
+<blockquote>
+<p>帮我给一场前端技术沙龙写一段 GPT-Image2 提示词，竖版，标题”前端架构沙龙”，副标题”2026 年 1 月 10 日 · 上海”。</p>
+</blockquote>
+<p><strong>第 2 步，识别类型</strong>：活动海报，对应类别”海报与排版”。</p>
+<p><strong>第 3 步，匹配</strong>：这个类别下有五套模板——<code>poster-layout-system</code>（活动海报、封面、社媒传播视觉）、<code>conceptual-typography-poster</code>（标题文字本身要成为主视觉）、<code>sports-campaign-poster</code>（运动商业广告）、<code>ink-double-exposure-poster</code>（水墨氛围）、<code>nature-science-poster</code>（自然科普）。场景标签 Tech、Social 和需求吻合，示例案例 345、5、10 都是活动海报。</p>
+<p><strong>第 4 步，决定</strong>：一场普通活动海报，<code>poster-layout-system</code> 明显最合适，直接用，不需要列候选。（如果需求是”给一个书法展做海报”，<code>ink-double-exposure-poster</code> 和 <code>conceptual-typography-poster</code> 都说得通，这时 Skill 会列出两个候选并附理由让你选。）</p>
+<p><strong>第 5 步，组装</strong>：这套模板的操作指引要求锁定主体、标题、版式、配色和比例，突出标题层级和主视觉；防坑清单提醒：要成品海报时避免生成拼贴展示板，约束多余文字和装饰符号。按六个区块写出来是这样：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs text">【主题与任务】<br>为一场面向前端工程师的线下技术沙龙设计一张竖版活动海报，成品单张，可直接用于社媒传播。<br>主标题：「前端架构沙龙」<br>副标题：「2026 年 1 月 10 日 · 上海」<br><br>【构图与版式】<br>竖版 3:4，自上而下三层：顶部主标题，大字号，占画面高度约三分之一；中部一个抽象几何主视觉——层叠的架构线框与模块网格，作为唯一视觉焦点；底部一行小字放副标题和主办方信息，层级最低。整体留白充足，对齐统一。<br><br>【视觉风格与材质】<br>现代扁平风格，深色底（深蓝或近黑）搭配一个高饱和强调色（荧光绿或橙色），细微噪点质感；无衬线粗体标题，中文标题字重一致，不混用多种字体。<br><br>【文字与标签要求】<br>画面中出现的文字仅限：「前端架构沙龙」「2026 年 1 月 10 日 · 上海」。所有文字清晰可读、无错别字、不被图形遮挡。<br><br>【比例与输出格式】<br>3:4 竖版，单张高分辨率海报。<br><br>【约束与负面细节】<br>不要拼贴式展示板、不要多版方案排列、不要过程稿；不要添加未指定的装饰符号、水印、二维码或英文乱码；不要出现人物照片；标题不要描边和发光效果。<br></code></pre></td></tr></table></figure>
+
+<p><strong>第 6 步，附上出处</strong>：模板 <code>poster-layout-system</code>，示例案例 345、5、10，模板原文在 <code>docs/templates.md#tpl-poster</code>。建议先去画廊看这三个案例的效果，判断方向对不对。</p>
+<p>拿到提示词后，粘到 ChatGPT 或 API 里用 GPT-Image2 生成——这一步 Skill 不参与。如果结果不理想，把具体问题（标题被遮挡、文字有错、主视觉太乱）反馈给 agent，它会按防坑清单收紧约束再出一版。</p>
+<h2 id="七、几条实践建议"><a href="#七、几条实践建议" class="headerlink" title="七、几条实践建议"></a>七、几条实践建议</h2><ul>
+<li><strong>先说清”做的是什么”</strong>。Skill 最先匹配的是模板类别，所以”海报””App 界面””信息图”这类词要放在需求最前面，风格词放后面。</li>
+<li><strong>要成品就明说”一张成品”</strong>。海报和 UI 模板的防坑清单里都有”避免 moodboard 和拼贴板”这一条，不写清楚很容易得到一张展示板。</li>
+<li><strong>多个方案不要换模板</strong>。需要系列图时，让 Skill 复用同一套模板、只变主体和配色，一致性远高于每张各选一套。</li>
+<li><strong>改了数据记得重建</strong>。如果你 fork 后修改 <code>data/style-library.json</code>，跑 <code>npm run generate:style-skill</code> 重新生成参考库，否则 Skill 读到的还是旧索引。</li>
+<li><strong>和工程类 Skill 可以同装</strong>。如果你在用 <a href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">mattpocock&#x2F;skills 那套工程流程</a>，这个 Skill 属于领域知识型，两者不冲突；类似的领域型工具还有 <a href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">REA 逆向工程</a>，都是装进同一个 agent 目录即可。</li>
+</ul>
+<h2 id="八、总结"><a href="#八、总结" class="headerlink" title="八、总结"></a>八、总结</h2><p>awesome-gpt-image-2 的核心不是”又一个提示词合集”，而是把 546 个案例拆成了可计算的结构：类别、风格、场景、模板、防坑。<code>gpt-image-2-style-library</code> 则把这层结构交给了 agent——你描述需求，它选模板、按六个区块组装提示词、附上参考案例。它不出图，但把出图前最不稳定的一步变成了可复现的流程。如果你经常用 GPT-Image2 做海报、界面、信息图这类有固定版式需求的图，这个 Skill 值得装一个。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://coder-long.github.io">Coder Long</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://coder-long.github.io/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">https://coder-long.github.io/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://coder-long.github.io" target="_blank">Coder Long</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/AI%E7%BC%96%E7%A8%8B/">AI编程</a><a class="post-meta__tags" href="/tags/Agent-Skills/">Agent Skills</a><a class="post-meta__tags" href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">开源项目</a><a class="post-meta__tags" href="/tags/AI%E5%9B%BE%E5%83%8F%E7%94%9F%E6%88%90/">AI图像生成</a></div><div class="post-share"><div class="social-share" data-image="/img/posts/awesome-gpt-image-2.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img class="cover" src="/img/posts/rea.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/morluto/rea · 官网：rea.tools · npm 包：rea-agents 在别人的应用里看到一个想要的功能，想知道它到底是怎么实现的？过去这意味着打开 Ghidra 或 IDA，一坐几个小时。REA（Reverse Engineer Anything，”逆向一切”）的口号是 “See a feature you like. Understand how it works, down to the binary level.”——把这件事交给你的编程智能体：你用一句话提问，它通过 REA 提供的工具看进应用内部，把功能怎么运作、证据在哪、哪些还没查清楚一起告诉你。 它不是一个反编译器，而是一层编排：把 Hopper、Ghidra、IDA、Kuna、JADX、Frida、浏览器 CDP 这些分析引擎接到一个统一的 MCP server 和 CLI 后面，再配一份教智能体”怎么调查、怎么引用证据、什么时候该停”的工作流。截至本文写作（2026-12-22），GitHub 显示 50.7 万 star、12 万 fork，...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img class="cover" src="/img/posts/rea.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-22</div><div class="info-item-2">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/morluto/rea · 官网：rea.tools · npm 包：rea-agents 在别人的应用里看到一个想要的功能，想知道它到底是怎么实现的？过去这意味着打开 Ghidra 或 IDA，一坐几个小时。REA（Reverse Engineer Anything，”逆向一切”）的口号是 “See a feature you like. Understand how it works, down to the binary level.”——把这件事交给你的编程智能体：你用一句话提问，它通过 REA 提供的工具看进应用内部，把功能怎么运作、证据在哪、哪些还没查清楚一起告诉你。 它不是一个反编译器，而是一层编排：把 Hopper、Ghidra、IDA、Kuna、JADX、Frida、浏览器 CDP 这些分析引擎接到一个统一的 MCP server 和 CLI 后面，再配一份教智能体”怎么调查、怎么引用证据、什么时候该停”的工作流。截至本文写作（2026-12-22），GitHub 显示 50.7 万 star、12 万 fork，...</div></div></div></a><a class="pagination-related" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock&#x2F;skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img class="cover" src="/img/posts/mattpocock-skills.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-17</div><div class="info-item-2">mattpocock&#x2F;skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/mattpocock/skills 用 AI 写代码最容易遇到的四个问题：agent 做出来的不是你想要的、说一大堆废话、代码跑不通、最后堆成一团泥。Matt Pocock 的 skills 仓库就是针对这四个问题给出的解法。它的口号是 “Skills for Real Engineers”——不是 vibe coding，而是把几十年软件工程经验压缩成一组小而可组合的技能（skill），让 Claude Code、Codex、Copilot 这类 coding agent 按 disciplined 的流程干活。 这篇文章分三部分：先讲怎么安装和初始化，再讲整套技能的全景图和推荐流程，最后把27 个技能逐个拆开，说清楚每个是什么、什么时候用、怎么用、背后做了什么。 一、这套技能解决什么问题README 里把常见的失败模式归成了四类，每一类对应一个（或一组）技能：    失败模式 根因 对应的技能    Agent 做的不是我想要的 你和 agent 之间有沟通鸿沟 /grill-me、/grill-with-docs   Agen...</div></div></div></a><a class="pagination-related" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代"><img class="cover" src="/img/posts/voicestudio.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-22</div><div class="info-item-2">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/debpalash/VoiceStudio 把云端的语音能力搬到本机，这两年一直是开源社区最拥挤的赛道之一。VoiceStudio 是其中野心最大的一批：它不满足于做一个 TTS 脚本，而是把”语音克隆 + 声音设计 + 视频配音 + 听写转录 + 有声书 + 音乐生成”整套做成一个桌面应用，后端架一个本地服务，再往前挂 MCP 和本地 API 给 agent 用。 官方对自己的定义只有一句话：开源的、完全本地的 ElevenLabs 替代品——语音克隆、声音设计、视频配音、听写、转录和有声书，646 种语言（646 这个数字来自其转录能力的官方口径）。 一、它到底由哪几部分组成别把它当单一软件看，VoiceStudio 是三层：  桌面应用：Electron 重写（0.5.3 之前是 Tauri），界面支持 50 种语言，Windows &#x2F; macOS &#x2F; Linux 都有安装包。 本地后端：Python，真正的脏活都在这层——模型加载、推理调度、字幕时间轴、翻译。默认监听 127.0.0.1:3900。 手机...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">Coder Long</div><div class="author-info-description">前端方向全栈开发工程师，记录 Web 开发中的学习笔记与踩坑经验。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">19</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/coder-long"><i class="fab fa-github"></i><span>github</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://blog.csdn.net/weixin_45804196" target="_blank" title="CSDN"><i class="iconfont icon-csdn"></i></a></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E4%BB%93%E5%BA%93%E9%87%8C%E6%9C%89%E4%BB%80%E4%B9%88"><span class="toc-number">1.</span> <span class="toc-text">一、仓库里有什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81Skill-%E6%98%AF%E5%81%9A%E4%BB%80%E4%B9%88%E7%9A%84%EF%BC%88%E4%BB%A5%E5%8F%8A%E4%B8%8D%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%89"><span class="toc-number">2.</span> <span class="toc-text">二、Skill 是做什么的（以及不做什么）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%B8%89%E7%A7%8D%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F"><span class="toc-number">3.</span> <span class="toc-text">三、三种安装方式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9Anpx-skills-add%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%8C%E7%9B%B4%E6%8E%A5%E4%BB%8E-GitHub-%E6%8B%89%E6%9C%80%E6%96%B0%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">方式一：npx skills add（推荐，直接从 GitHub 拉最新）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9AClaude-Code-%E6%8F%92%E4%BB%B6%E5%B8%82%E5%9C%BA"><span class="toc-number">3.2.</span> <span class="toc-text">方式二：Claude Code 插件市场</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%B8%89%EF%BC%9Anpm-CLI"><span class="toc-number">3.3.</span> <span class="toc-text">方式三：npm CLI</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E8%A3%85%E5%A5%BD%E4%B9%8B%E5%90%8E%E6%80%8E%E4%B9%88%E7%94%A8"><span class="toc-number">4.</span> <span class="toc-text">四、装好之后怎么用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E5%AE%83%E7%9A%84%E5%B7%A5%E4%BD%9C%E6%B5%81%EF%BC%9A%E5%85%AD%E6%AD%A5%E6%8A%8A%E4%B8%80%E5%8F%A5%E9%9C%80%E6%B1%82%E5%8F%98%E6%88%90%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="toc-number">5.</span> <span class="toc-text">五、它的工作流：六步把一句需求变成提示词</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E5%BA%93%E9%87%8C%E6%9C%89%E4%BB%80%E4%B9%88"><span class="toc-number">5.1.</span> <span class="toc-text">参考库里有什么</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E7%AB%AF%E5%88%B0%E7%AB%AF%E7%A4%BA%E4%BE%8B%EF%BC%9A%E7%BB%99%E4%B8%80%E5%9C%BA%E6%8A%80%E6%9C%AF%E6%B2%99%E9%BE%99%E7%94%9F%E6%88%90%E6%B5%B7%E6%8A%A5%E6%8F%90%E7%A4%BA%E8%AF%8D"><span class="toc-number">6.</span> <span class="toc-text">六、端到端示例：给一场技术沙龙生成海报提示词</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%87%A0%E6%9D%A1%E5%AE%9E%E8%B7%B5%E5%BB%BA%E8%AE%AE"><span class="toc-number">7.</span> <span class="toc-text">七、几条实践建议</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E6%80%BB%E7%BB%93"><span class="toc-number">8.</span> <span class="toc-text">八、总结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill"><img src="/img/posts/awesome-gpt-image-2.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</a><time datetime="2026-12-22T08:00:00.000Z" title="发表于 2026-12-22 16:00:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img src="/img/posts/rea.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</a><time datetime="2026-12-22T07:30:00.000Z" title="发表于 2026-12-22 15:30:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代"><img src="/img/posts/voicestudio.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</a><time datetime="2026-12-22T06:20:00.000Z" title="发表于 2026-12-22 14:20:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img src="/img/posts/mattpocock-skills.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</a><time datetime="2026-12-17T09:33:00.000Z" title="发表于 2026-12-17 17:33:00">2026-12-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用"><img src="/img/home.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="天气插件使用" loading='lazy'/></a><div class="content"><a class="title" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用">天气插件使用</a><time datetime="2023-05-30T08:25:46.000Z" title="发表于 2023-05-30 16:25:46">2023-05-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2020 - 2026 By Coder Long</span></div><div class="footer_custom_text">已运行0年0月0天0时0分0秒</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'm6r4F1tMJtC9eHc3CQz3o4Fx-gzGzoHsz',
+      appKey: 'eK6TQNKz7rBOUiUrG4XaP8Tx',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script src="/js/footer_runtimeshow.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script>(function(){var src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05",init={"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"/live2dw/assets/shizuku.model.json"},"display":{"position":"left","width":150,"height":300,"hOffset":40},"mobile":{"show":false},"react":{"opacity":0.9}};function run(){var s=document.createElement('script');s.src=src;s.onload=function(){L2Dwidget.init(init)};document.body.appendChild(s)}function idle(){if(window.requestIdleCallback){window.requestIdleCallback(run,{timeout:3000})}else{setTimeout(run,1500)}}if(document.readyState==='complete'){idle()}else{window.addEventListener('load',idle)}})();</script></body></html>

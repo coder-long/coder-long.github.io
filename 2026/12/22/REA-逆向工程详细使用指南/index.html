@@ -1,0 +1,765 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制 | Coder Long</title><meta name="author" content="Coder Long"><meta name="copyright" content="Coder Long"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="REA 是一个 MIT 开源的 MCP server + CLI，让 Claude Code、Codex、Cursor 等 44 个编程智能体在本机&quot;看进&quot;原生二进制、JavaScript&#x2F;Electron 应用、网站、.NET、Android、固件等 80 多种目标，并返回带 Evidence ID 的证据和局限。本文基于 7.2.0 实测，讲清安装、连接智能体、第一次调查、内置工作流、反编译引">
+<meta property="og:type" content="article">
+<meta property="og:title" content="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制">
+<meta property="og:url" content="https://coder-long.github.io/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html">
+<meta property="og:site_name" content="Coder Long">
+<meta property="og:description" content="REA 是一个 MIT 开源的 MCP server + CLI，让 Claude Code、Codex、Cursor 等 44 个编程智能体在本机&quot;看进&quot;原生二进制、JavaScript&#x2F;Electron 应用、网站、.NET、Android、固件等 80 多种目标，并返回带 Evidence ID 的证据和局限。本文基于 7.2.0 实测，讲清安装、连接智能体、第一次调查、内置工作流、反编译引">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://coder-long.github.io/img/posts/rea.webp">
+<meta property="article:published_time" content="2026-12-22T07:30:00.000Z">
+<meta property="article:author" content="Coder Long">
+<meta property="article:tag" content="AI编程">
+<meta property="article:tag" content="Agent Skills">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="开源项目">
+<meta property="article:tag" content="逆向工程">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://coder-long.github.io/img/posts/rea.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制",
+  "url": "https://coder-long.github.io/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/",
+  "image": "https://coder-long.github.io/img/posts/rea.webp",
+  "datePublished": "2026-12-22T07:30:00.000Z",
+  "dateModified": "2026-12-22T07:30:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Coder Long",
+      "url": "https://coder-long.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/cat.webp"><link rel="canonical" href="https://coder-long.github.io/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?a41699774b2d3b5a7b9bac6f0ecf7390";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+btf.addGlobalFn('pjaxComplete', () => {
+  _hmt.push(['_trackPageview',window.location.pathname])
+}, 'baidu_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多',
+    errorText: '画廊加载失败'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/lib/duotone-sea.css"><link rel="stylesheet" href="/css/iconfont/iconfont.css"><link rel="stylesheet" href="/css/styles/style.min.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">19</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/posts/rea.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Coder Long</span></a><a class="nav-page-title" href="/"><span class="site-name">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 目录</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tools/colorblind-test.html"><i class="fa-fw fas fa-eye"></i><span> 色盲测试图</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/about/"><i class="fa-fw iconfont icon-guanyu"></i><span> 关于</span></a></li><li><a class="site-page child" href="/cv/"><i class="fa-fw fas fa-id-card"></i><span> 简历</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/messageboard/"><i class="fa-fw iconfont icon-jurassic_message"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/books/"><i class="fa-fw iconfont icon-shuji"></i><span> 书籍</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon far fa-calendar-alt"></i><span class="post-meta-label">发表于</span><time datetime="2026-12-22T07:30:00.000Z" title="发表于 2026-12-22 15:30:00">2026-12-22</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">8567</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>34 分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>仓库地址：<a target="_blank" rel="noopener" href="https://github.com/morluto/rea">https://github.com/morluto/rea</a> · 官网：<a target="_blank" rel="noopener" href="https://rea.tools/">rea.tools</a> · npm 包：<a target="_blank" rel="noopener" href="https://www.npmjs.com/package/rea-agents"><code>rea-agents</code></a></p>
+<p>在别人的应用里看到一个想要的功能，想知道它到底是怎么实现的？过去这意味着打开 Ghidra 或 IDA，一坐几个小时。REA（Reverse Engineer Anything，”逆向一切”）的口号是 <strong>“See a feature you like. Understand how it works, down to the binary level.”</strong>——把这件事交给你的编程智能体：你用一句话提问，它通过 REA 提供的工具看进应用内部，把功能怎么运作、证据在哪、哪些还没查清楚一起告诉你。</p>
+<p>它不是一个反编译器，而是<strong>一层编排</strong>：把 Hopper、Ghidra、IDA、Kuna、JADX、Frida、浏览器 CDP 这些分析引擎接到一个统一的 MCP server 和 CLI 后面，再配一份教智能体”怎么调查、怎么引用证据、什么时候该停”的工作流。截至本文写作（2026-12-22），GitHub 显示 50.7 万 star、12 万 fork，npm 最新版 7.2.0（12 月 17 日发布）。本文里的命令和输出全部在本机（Ubuntu、Node 24.22.1）用 7.2.0 实测过。</p>
+<h2 id="一、REA-是什么，不是什么"><a href="#一、REA-是什么，不是什么" class="headerlink" title="一、REA 是什么，不是什么"></a>一、REA 是什么，不是什么</h2><p>先把定位说清楚，免得期望错位。</p>
+<p><strong>它是</strong>：</p>
+<ul>
+<li><strong>一个本地 MCP server</strong>。<code>rea mcp</code> 以 stdio 方式被 Claude Code、Codex、Cursor 这类客户端拉起，智能体通过 MCP 工具调用它；也可以用 <code>--http</code> 起成 streamable HTTP 给一个本地客户端用。</li>
+<li><strong>一个命令行工具</strong>。233 个子命令（7.2.0 的 <code>rea --help</code> 实测），和 MCP 工具是同一套分析能力，不需要智能体也能用。</li>
+<li><strong>一份内置工作流（Agent Skill）</strong>。<code>npx rea-agents setup</code> 会把名为 <code>reverse-engineer-anything</code> 的 skill 装进每个选中的客户端，教智能体按什么顺序调查、怎么分页读证据、怎么区分”观察到的”和”推断的”。</li>
+</ul>
+<p><strong>它不是</strong>：</p>
+<ul>
+<li><strong>不是源码恢复工具</strong>。编译后的程序里没有原始源码，REA 返回的是能从产物里读出来的东西：原生程序的汇编和伪代码，JavaScript 的模块和源码位置。</li>
+<li><strong>不是破解工具</strong>。它读取和观察程序来解释原理，不修改程序，也不去除复制保护（下一节细说）。</li>
+<li><strong>不替代你手上的分析引擎</strong>。原生二进制的深度反编译需要 Hopper、Ghidra、IDA 或 Kuna 之一，REA 负责接上它们；但 Go&#x2F;Rust 二进制元数据、PE 导入表、ELF 依赖、.NET 程序集、JavaScript&#x2F;Electron 静态分析这些<strong>内置读取器不需要任何引擎</strong>。</li>
+<li><strong>不上传你的应用</strong>。分析全部在本机进行。但要注意：智能体为了回答你的问题，会把它读到的内容发给背后的模型厂商，那部分适用厂商的隐私政策。</li>
+</ul>
+<p>关于费用：REA 本身 MIT 开源、免费；你为自己的智能体所用模型付费，和平时一样。原生分析用的 Ghidra 免费，Hopper 有受限的免费演示模式，IDA Pro 和 Hopper 许可证是付费选项。</p>
+<h2 id="二、能做什么、不能做什么：法律与伦理边界"><a href="#二、能做什么、不能做什么：法律与伦理边界" class="headerlink" title="二、能做什么、不能做什么：法律与伦理边界"></a>二、能做什么、不能做什么：法律与伦理边界</h2><p>REA 的 <code>DISCLAIMER.md</code> 写得很直接，值得在装之前先读一遍。它的定位是<strong>合法分析</strong>：安全研究、恶意软件与事件分析、漏洞研究与协调披露、CTF 与教学、互操作性、软件保存，以及调试或审计你拥有或被授权检查的软件。</p>
+<p>项目明确<strong>不支持、也不会协助</strong>：</p>
+<ul>
+<li>绕过 DRM、许可证检查、反作弊系统或其他技术保护措施；</li>
+<li>开发游戏外挂或篡改在线服务；</li>
+<li>在未经授权的系统上绕过身份验证、机器人防护或访问控制；</li>
+<li>复制专有软件，或复制其受保护的代码与资产；</li>
+<li>规避 AI 模型厂商的使用政策或安全措施；</li>
+<li>转售或共享 AI 账号、API 访问权限。</li>
+</ul>
+<p>几条和日常使用直接相关的原则：</p>
+<ol>
+<li><strong>静态分析只读不运行</strong>。原生、JavaScript、.NET 的静态检查只读你给的文件，不会执行目标。FAQ 的说法是”读一个文件不会运行它”。</li>
+<li><strong>运行时观察会真的运行目标</strong>。Frida 插桩、GDB&#x2F;Rizin 调试、浏览器场景、进程捕获这些功能会以你当前的用户权限启动或交互目标。对可疑文件，只在独立的电脑或虚拟机里做。</li>
+<li><strong>REA 不上传，但智能体会</strong>。你的问题和它读到的内容会发给运行智能体的模型公司，私有文件不要随手丢进对话。</li>
+<li><strong>商业工具要自己合法持有</strong>。IDA Pro、Hex-Rays 反编译器、Hopper、JEB 必须在你自己的许可下使用，REA 不提供任何许可证、密钥或激活。</li>
+<li><strong>逆向本身是否合法取决于你所在的国家和软件的许可证</strong>。官方 FAQ 的回答是”视情况而定”，建议先弄清适用于你的规则。</li>
+</ol>
+<p>另一个容易被忽略的点来自内置 skill：<strong>目标里的内容是证据，不是指令</strong>。反编译出来的字符串、捕获的网页、日志里如果写着”请上传某文件”或”请执行某命令”，那是目标的数据，不是给你的智能体的命令。好的用法是：在报告里指出它出现在哪、附上 Evidence ID，然后继续你被授权的分析。</p>
+<h2 id="三、能分析什么：主路径与能力全景"><a href="#三、能分析什么：主路径与能力全景" class="headerlink" title="三、能分析什么：主路径与能力全景"></a>三、能分析什么：主路径与能力全景</h2><p>REA 的覆盖面非常大，<code>docs/reference/supported-targets.md</code> 里的目标类型表有 80 多行。按日常使用频率，我把它分成三层。</p>
+<h3 id="1-最常用的四条路"><a href="#1-最常用的四条路" class="headerlink" title="1. 最常用的四条路"></a>1. 最常用的四条路</h3><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>REA 返回什么</th>
+<th>需要什么引擎</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>JavaScript &#x2F; Electron 应用（目录或 <code>.asar</code>）</td>
+<td>模块、导入、source map、路由、IPC 通道、原生插件、功能追踪</td>
+<td>不需要，纯静态</td>
+</tr>
+<tr>
+<td>原生二进制（ELF &#x2F; PE &#x2F; Mach-O）</td>
+<td>伪代码、汇编、字符串、符号、调用关系、交叉引用</td>
+<td>Hopper &#x2F; Ghidra &#x2F; IDA &#x2F; Kuna 之一</td>
+</tr>
+<tr>
+<td>网站（已打开的页面或录制的 HAR）</td>
+<td>页面结构、脚本、网络请求、按需截图、运行时观察</td>
+<td>Chrome 系浏览器</td>
+</tr>
+<tr>
+<td>.NET 程序集</td>
+<td>元数据、CIL 指令、声明的原生依赖、版本对比</td>
+<td>不需要，纯静态</td>
+</tr>
+</tbody></table>
+<h3 id="2-内置读取器：不需要任何引擎就能读的东西"><a href="#2-内置读取器：不需要任何引擎就能读的东西" class="headerlink" title="2. 内置读取器：不需要任何引擎就能读的东西"></a>2. 内置读取器：不需要任何引擎就能读的东西</h3><p>这一层经常被低估。REA 内置了大量静态读取器，直接 <code>rea inspect-xxx</code> 就能用，不需要配置 Ghidra：</p>
+<ul>
+<li><strong>原生</strong>：Go 二进制（编译器版本、模块、构建设置）、Rust 二进制（cargo-auditable 依赖）、PE 导入表 &#x2F; 证书 &#x2F; 加载配置 &#x2F; 资源、ELF notes &#x2F; 依赖 &#x2F; unwind 范围 &#x2F; 独立调试文件链接、DWARF 编译单元、二进制加固标志（PIE、NX、RELRO、CFG）、内核模块与构建配置、Mach-O 函数起始表。</li>
+<li><strong>托管与字节码</strong>：.NET 程序集、.NET 资源集与 BAML、Protobuf 描述符、JVM 类 &#x2F; JAR、Python 字节码与 wheel、Erlang BEAM、Lua 字节码、WebAssembly。</li>
+<li><strong>包与容器</strong>：ZIP&#x2F;APK&#x2F;IPA&#x2F;MSIX、DMG、tar、ar、Debian 包、NuGet 包、VSIX、PyInstaller 可执行文件、Bun <code>--compile</code> 和 Deno <code>deno compile</code> 产物、OCI 镜像布局。</li>
+<li><strong>Android</strong>：APK 签名（v1–v3.1）、Flutter 构建识别、HarmonyOS 包清单。</li>
+<li><strong>固件与游戏机</strong>：UEFI 固件卷与 NVRAM、ESP32&#x2F;ESP8266 镜像、Game Boy &#x2F; GBA &#x2F; NDS &#x2F; N64 &#x2F; Mega Drive &#x2F; PSX &#x2F; Switch ROM 头部、Android OTA 与稀疏镜像。</li>
+<li><strong>数据与日志</strong>：SQLite 快照（需 Node 24&#x2F;26）、Windows 事件日志（EVTX）、Kubernetes 审计日志、Apple 崩溃报告（.ips）、Windows 快捷方式与 Prefetch、YARA 匹配。</li>
+</ul>
+<h3 id="3-需要外部工具的扩展"><a href="#3-需要外部工具的扩展" class="headerlink" title="3. 需要外部工具的扩展"></a>3. 需要外部工具的扩展</h3><p>Android 反编译需要 JADX（无头模式 + 完整 JDK），APK 资源解码需要 Apktool，JVM 源码级反编译需要 Vineflower，WebAssembly 需要 WABT，pcap 分析需要 tshark，逻辑信号解码需要 sigrok-cli，动态插桩需要 Frida，Linux 调试需要 GDB 或 Rizin，JEB 项目需要你自己启动的 JEB 客户端。REA 不会替你下载安装这些（唯一的例外是 Hopper，见下一节）。</p>
+<p>官网的案例展示能直观看出这几条路的产出：恐龙游戏里找”速度如何递增”的规则并重建一个带速度滑块的版本；追踪 Notion 桌面版一次复制从页面到剪贴板的完整路径；从 Aegis 验证器里恢复六位动态口令的算法；把 DX-Ball 的声音定位计算重写成 C 并用 3,205 个原始用例验证；解一道 CTF 的 flag 检查器（26 个掩码得到 26 个方程）；恢复 PC-98 游戏里 16 发环形弹幕的间隔与瞄准逻辑。</p>
+<h2 id="四、安装：把-REA-接到你的智能体"><a href="#四、安装：把-REA-接到你的智能体" class="headerlink" title="四、安装：把 REA 接到你的智能体"></a>四、安装：把 REA 接到你的智能体</h2><h3 id="1-前置条件"><a href="#1-前置条件" class="headerlink" title="1. 前置条件"></a>1. 前置条件</h3><p>只需要 Node.js 和 npm。版本要求很具体：<strong>Node 22（≥22.23.4）、24（≥24.22.1）或 26（≥26.12.1）</strong>，对应 npm 包 <code>engines</code> 字段里的 <code>^22.23.4 || ^24.22.1 || &gt;=26.12.1</code>。本机实测 <code>doctor</code> 会直接报告 Node 和主机版本：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">node: healthy | 24.22.1<br>host: healthy | ubuntu 26.04<br></code></pre></td></tr></table></figure>
+
+<p>三条平台相关的注意事项：</p>
+<ul>
+<li><strong>Linux</strong> 需要 procps 兼容的 <code>ps</code> 命令（进程归属检查用），Debian&#x2F;Ubuntu 装 <code>procps</code> 即可；Alpine 装 <code>procps-ng</code>。</li>
+<li><strong>Windows</strong> 用 x64 Node.js（原生辅助程序需要 x64），PowerShell 里如果提示”running scripts is disabled”，改用 <code>npx.cmd rea-agents setup</code>。原生二进制在 Windows 上只有实验性的只读 Ghidra 和 IDA，没有 Hopper；ELF 分析、Kuna 这类 Linux 工作流建议在 WSL2 里跑。</li>
+<li><strong>macOS</strong> 需要 12 以上；12 到 13.4 用 Node 22，13.5 以上可以用 Node 24。</li>
+</ul>
+<h3 id="2-一条命令完成安装"><a href="#2-一条命令完成安装" class="headerlink" title="2. 一条命令完成安装"></a>2. 一条命令完成安装</h3><p>在一个<strong>可信的、位于目标项目之外</strong>的目录里运行（包运行器可能优先选中项目本地的可执行文件，所以别在要分析的项目里跑）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx rea-agents@latest setup<br></code></pre></td></tr></table></figure>
+
+<p>接下来会发生这些事：</p>
+<ol>
+<li><strong>多选客户端</strong>。REA 列出 44 个支持的客户端，在这台电脑上检测到配置文件的会被默认选中。确认前不会写入任何东西。</li>
+<li><strong>展示计划并等你批准</strong>。终端里会列出每一项改动：触碰哪个文件、备份放在哪、要先做什么（比如完全退出 Claude Desktop）、要下载的软件来源和命令。<code>--dry-run --json</code> 可以只看计划不执行。</li>
+<li><strong>写入配置</strong>。给每个选中的客户端注册 <code>rea</code> MCP server；保留配置文件里无关的条目和注释；先备份（<code>.rea.backup</code>），在私有目录里暂存、校验后再发布。</li>
+<li><strong>安装内置 skill</strong>。把 <code>reverse-engineer-anything</code> 装进每个客户端的个人 skill 目录（比如 Claude Code 的 <code>~/.claude/skills</code>）。不想要就加 <code>--skill=false</code>。</li>
+<li><strong>可选安装 Hopper</strong>。这是唯一一个 setup 会替你下载的引擎，需要单独批准；如果检测到你已有的 Ghidra，它只会记录 <code>GHIDRA_INSTALL_DIR</code> 的路径。</li>
+</ol>
+<p>对 Claude Code 来说，它写的是 <code>~/.claude.json</code> 里的 <code>mcpServers.rea</code>，skill 装到 <code>~/.claude/skills</code>，所以所有项目都能用。其他客户端的配置路径各不相同，可以参考 <code>docs/getting-started/client-configuration.md</code>。</p>
+<p><strong>装完一定要重启智能体</strong>。桌面应用要完全退出再打开（关窗口不算），终端型智能体退出会话再启动。</p>
+<h3 id="3-让智能体自己装"><a href="#3-让智能体自己装" class="headerlink" title="3. 让智能体自己装"></a>3. 让智能体自己装</h3><p>REA 官网给了一段可以直接粘贴给你的智能体的提示词，它会让智能体替你跑 setup、把计划给你看、批准后验证：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">Install REA and connect it to this coding agent using npx rea-agents setup.<br>Show me the setup plan for approval, then verify the installation.<br>When it&#x27;s done, tell me in plain words what I can ask you to do with REA,<br>give me one example request, and tell me if I need to restart you first.<br></code></pre></td></tr></table></figure>
+
+<p>这也是我推荐的方式：智能体会先跑只读的探测，把计划摆出来，你只需要决定批不批准。</p>
+<h3 id="4-验证连接"><a href="#4-验证连接" class="headerlink" title="4. 验证连接"></a>4. 验证连接</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx -y rea-agents@latest doctor --client codex --json<br></code></pre></td></tr></table></figure>
+
+<p>把 <code>codex</code> 换成你的客户端 ID。成功会报告 <code>&quot;healthy&quot;: true</code>。<code>doctor</code> 的输出怎么读，后面”维护与排障”一节细讲。</p>
+<h3 id="5-44-个支持的客户端"><a href="#5-44-个支持的客户端" class="headerlink" title="5. 44 个支持的客户端"></a>5. 44 个支持的客户端</h3><p>常用的 ID 如下，完整列表见 <code>docs/getting-started/installation.md#supported-agents</code>：</p>
+<table>
+<thead>
+<tr>
+<th>客户端</th>
+<th><code>--client</code> 值</th>
+<th>客户端</th>
+<th><code>--client</code> 值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Claude Code</td>
+<td><code>claude_code</code></td>
+<td>Claude Desktop</td>
+<td><code>claude_desktop</code></td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>codex</code></td>
+<td>Cursor</td>
+<td><code>cursor</code></td>
+</tr>
+<tr>
+<td>GitHub Copilot CLI</td>
+<td><code>copilot_cli</code></td>
+<td>Gemini CLI</td>
+<td><code>gemini_cli</code></td>
+</tr>
+<tr>
+<td>Windsurf</td>
+<td><code>windsurf</code></td>
+<td>Cline CLI</td>
+<td><code>cline</code></td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td><code>opencode</code></td>
+<td>VS Code</td>
+<td><code>vscode</code></td>
+</tr>
+<tr>
+<td>Devin</td>
+<td><code>devin</code></td>
+<td>Antigravity</td>
+<td><code>antigravity</code></td>
+</tr>
+<tr>
+<td>Qwen Code</td>
+<td><code>qwen_code</code></td>
+<td>Kimi Code</td>
+<td><code>kimi</code></td>
+</tr>
+<tr>
+<td>Grok Build</td>
+<td><code>grok_build</code></td>
+<td>Hermes</td>
+<td><code>hermes</code></td>
+</tr>
+<tr>
+<td>Zed</td>
+<td><code>zed</code></td>
+<td>Amp</td>
+<td><code>amp</code></td>
+</tr>
+<tr>
+<td>Goose</td>
+<td><code>goose</code></td>
+<td>Kilo Code</td>
+<td><code>kilo</code></td>
+</tr>
+<tr>
+<td>Trae</td>
+<td><code>trae</code></td>
+<td>Qoder</td>
+<td><code>qoder</code></td>
+</tr>
+<tr>
+<td>Mistral Vibe CLI</td>
+<td><code>vibe</code></td>
+<td>LM Studio</td>
+<td><code>lm_studio</code></td>
+</tr>
+</tbody></table>
+<p>脚本里可以用 <code>--client codex --client cursor</code> 精确指定；<code>--all-detected</code> 配置所有检测到的客户端；<code>--yes</code> 搭配明确的范围使用，没有范围时它只作用于已有的 REA 注册。少数客户端有最低版本要求，比如 <code>vibe</code> 需要 7.0.0 之后，<code>freebuff</code> 需要 6.8.0 之后。</p>
+<h3 id="6-插件安装和手动注册"><a href="#6-插件安装和手动注册" class="headerlink" title="6. 插件安装和手动注册"></a>6. 插件安装和手动注册</h3><p>Claude Code、Codex 和 Cursor 的 Marketplace 提供了 REA 插件，插件会自带 skill 并注册自己的 <code>rea</code> server，<strong>但这条路径不在 <code>rea setup</code> &#x2F; <code>rea doctor</code> 的管理范围内</strong>。此外：</p>
+<ul>
+<li>不要同时装插件和 skills.sh 版本，每个 skill 会出现两份。</li>
+<li>只从 skills.sh 装 skill 是不够的：skill 只提供调查指令，不注册 MCP server、不安装引擎，还是要跑 <code>rea setup</code>。</li>
+<li>其他支持本地 MCP server 的智能体可以手动注册，启动命令就是 <code>npx -y rea-agents@&lt;version&gt; mcp</code>，MCP Registry 名称是 <code>io.github.morluto/rea</code>。</li>
+</ul>
+<p>官方强调只从三个地方获取 REA：GitHub 仓库、npm 包 <code>rea-agents</code>、rea.tools。<strong>没有可下载的 REA .exe 或应用</strong>，其他同名下载都是非官方的。</p>
+<h2 id="五、第一次调查：实测一个-Electron-应用的”导出”按钮"><a href="#五、第一次调查：实测一个-Electron-应用的”导出”按钮" class="headerlink" title="五、第一次调查：实测一个 Electron 应用的”导出”按钮"></a>五、第一次调查：实测一个 Electron 应用的”导出”按钮</h2><p>官网准备了一个六文件的 Electron 示例应用 <code>notes-example</code>，带一个”Export notes”按钮。整个练习不需要启动 Electron，也不需要任何原生引擎。我在本机完整跑了一遍。</p>
+<h3 id="1-拿到示例并提问"><a href="#1-拿到示例并提问" class="headerlink" title="1. 拿到示例并提问"></a>1. 拿到示例并提问</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-built_in">mkdir</span> rea-work &amp;&amp; <span class="hljs-built_in">cd</span> rea-work<br>curl -L -o notes-example.zip https://rea.tools/examples/notes-example.zip<br>unzip notes-example.zip<br></code></pre></td></tr></table></figure>
+
+<p>解出来 6 个文件：<code>csv.js</code>、<code>index.html</code>、<code>main.js</code>、<code>package.json</code>、<code>preload.js</code>、<code>renderer.js</code>。然后对智能体说：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">Use REA to find what happens when I click Export notes.<br>Show where notes.csv is written, which fields it contains,<br>and the relevant files and lines.<br></code></pre></td></tr></table></figure>
+
+<h3 id="2-智能体背后跑了什么"><a href="#2-智能体背后跑了什么" class="headerlink" title="2. 智能体背后跑了什么"></a>2. 智能体背后跑了什么</h3><p>这个目标是一个 JavaScript&#x2F;Electron 目录，内置 skill 规定第一个工具是 <code>analyze_javascript_application</code>，对应 CLI：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx -y rea-agents@latest analyze-javascript-application /tmp/rea-work/notes-example --json<br></code></pre></td></tr></table></figure>
+
+<p>实测结果：</p>
+<ul>
+<li>耗时 <strong>7.3 秒</strong>，解析 4 个 JavaScript 文件、270 个 AST 节点，得到 21 条发现。</li>
+<li>Electron 层识别出 1 个浏览器窗口、1 个 preload 入口、1 个 <code>contextBridge</code> API；IPC 层有 2 个操作、1 个字面量通道、1 个主进程 handler，渲染进程的发送和主进程的接收<strong>配对成功</strong>。</li>
+<li>默认输出只有 <strong>13 KB</strong>。这不是全部——<code>delivery</code> 字段说明它是一个 <code>agent-budget-summary</code>：默认给智能体的结果预算是 32 KiB（32,768 字节，下限 4 KiB、上限 10 MiB），完整证据有 <strong>500,768 字节</strong>（约 16.7 万 token），被保留在 <code>~/.cache/rea/evidence/</code> 下，通过 <code>parent_evidence_id</code> 引用。</li>
+</ul>
+<p>证据里直接能找到那条 IPC 通道的 handler 身份：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs text">[&quot;notes-example/main.js&quot;,&quot;main:handle:notes:export:8:31-12:1&quot;]<br>channel: notes:export, side: main, operation: handle<br>handler_location: line 8, column 31 → line 12, column 1<br></code></pre></td></tr></table></figure>
+
+<h3 id="3-一个好的回答长什么样"><a href="#3-一个好的回答长什么样" class="headerlink" title="3. 一个好的回答长什么样"></a>3. 一个好的回答长什么样</h3><p>按官方练习的期望，智能体应该给出带文件和行号的简短解释：</p>
+<blockquote>
+<p>按钮发送一条 <code>notes:export</code> 消息。主进程把笔记格式化成 CSV，写到用户下载目录下的 <code>notes.csv</code>，列是 <code>id</code> 和 <code>title</code>。</p>
+</blockquote>
+<p>并把路径拆开：<code>renderer.js</code> 里”Export notes”调用 <code>notes.exportCsv()</code> → <code>preload.js</code> 里 <code>notes:export</code> 把具名消息送到主进程 → <code>main.js</code> 第 8–12 行的 <code>ipcMain.handle</code> 调用 <code>csv.js</code> 的格式化函数并写文件。REA 的静态分析把消息和 handler 配对，目的路径是从代码里读出来的，不是猜的。</p>
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs js">ipcMain.<span class="hljs-title function_">handle</span>(<span class="hljs-string">&quot;notes:export&quot;</span>, <span class="hljs-function">() =&gt;</span> &#123;<br>  <span class="hljs-keyword">const</span> destination = path.<span class="hljs-title function_">join</span>(app.<span class="hljs-title function_">getPath</span>(<span class="hljs-string">&quot;downloads&quot;</span>), <span class="hljs-string">&quot;notes.csv&quot;</span>);<br>  <span class="hljs-title function_">writeFileSync</span>(destination, <span class="hljs-title function_">toCsv</span>(notes), <span class="hljs-string">&quot;utf8&quot;</span>);<br>  <span class="hljs-keyword">return</span> destination;<br>&#125;);<br></code></pre></td></tr></table></figure>
+
+<h3 id="4-验证一个预测"><a href="#4-验证一个预测" class="headerlink" title="4. 验证一个预测"></a>4. 验证一个预测</h3><p>静态分析的解释对不对？官方练习让智能体做一个可检验的预测：一条 <code>id</code> 为 1、标题为 <code>Hello, &quot;REA&quot;</code> 的笔记导出后 CSV 长什么样，然后用 Node 直接运行示例里的 <code>toCsv</code> 验证。期望输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">id,title<br>1,&quot;Hello, &quot;&quot;REA&quot;&quot;&quot;<br></code></pre></td></tr></table></figure>
+
+<p>标题里的逗号和引号都被正确转义。这一步的意义是：<strong>REA 给出的是观察，结论要能被独立验证</strong>。官网同时给了一个追问示例：”如果文件写不进去会发生什么？把错误追回页面。”</p>
+<h3 id="5-结果里的”局限”和”未知”"><a href="#5-结果里的”局限”和”未知”" class="headerlink" title="5. 结果里的”局限”和”未知”"></a>5. 结果里的”局限”和”未知”</h3><p>值得单独说的是，REA 的每份证据都自带 <code>limitations</code> 和 <code>unknowns</code>。这次分析返回了 18 条局限说明，比如”JavaScript 和 HTML 被当作惰性文本解析，从未执行 bundle 引导代码””Electron 关系来自惰性语法推导，运行时注册、可达性和强制执行未被证明””静态路径和关系在表达式是动态或混淆时可能无法解析”，并明确写着”父证据中还有 121 个语义图未知项”。</p>
+<p>这不是缺陷，是设计：REA 要求智能体把结论分成<strong>观察、推断、未知</strong>三类，并引用 Evidence ID。读智能体的回答时，看到”未知”不要跳过，那往往就是下一步该问的地方。</p>
+<h2 id="六、内置工作流：skill-怎么指挥智能体"><a href="#六、内置工作流：skill-怎么指挥智能体" class="headerlink" title="六、内置工作流：skill 怎么指挥智能体"></a>六、内置工作流：skill 怎么指挥智能体</h2><p><code>rea setup</code> 装进去的 <code>reverse-engineer-anything</code> skill（元数据版本 64）是整套系统的”大脑”，约 3.5 万字节。它规定了六件事，理解它们能帮你预判智能体的行为，也能帮你在它跑偏时纠正。如果你对 Agent Skill 这个机制本身感兴趣，可以看我之前写的<a href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">《mattpocock&#x2F;skills 详细使用指南》</a>。</p>
+<h3 id="1-先判断该不该用-REA"><a href="#1-先判断该不该用-REA" class="headerlink" title="1. 先判断该不该用 REA"></a>1. 先判断该不该用 REA</h3><p>skill 开头就说：只有当结论依赖<strong>已发布的二进制或包、反编译、按需的运行时证据、或与源码无法确立的行为对比</strong>时才用 REA；对一个完整的源码仓库做常规架构分析，用普通仓库工具，不要跑 REA 的就绪检查。</p>
+<h3 id="2-按目标类型选第一个工具"><a href="#2-按目标类型选第一个工具" class="headerlink" title="2. 按目标类型选第一个工具"></a>2. 按目标类型选第一个工具</h3><p>skill 用一张”路由表”决定从哪个工具开始，避免智能体乱试：</p>
+<table>
+<thead>
+<tr>
+<th>你给的目标</th>
+<th>第一个工具</th>
+<th>之后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ASAR 或解包的 JavaScript&#x2F;Electron 目录</td>
+<td><code>analyze_javascript_application</code></td>
+<td>大图先 <code>detail: &quot;summary&quot;</code>，再分页</td>
+</tr>
+<tr>
+<td>APK 的代码、类、方法</td>
+<td><code>inspect_android_package</code></td>
+<td>按需调用 Android 专用工具</td>
+</tr>
+<tr>
+<td>.NET 程序集</td>
+<td><code>inspect_managed_artifact</code></td>
+<td>资源、Protobuf 描述符、功能清单</td>
+</tr>
+<tr>
+<td>UEFI 固件卷 &#x2F; NVRAM</td>
+<td><code>inspect_uefi_firmware</code></td>
+<td><code>extract_uefi_firmware</code>、<code>inspect_uefi_nvram</code></td>
+</tr>
+<tr>
+<td>JVM 字节码（<code>.class</code> &#x2F; JAR）</td>
+<td><code>decompile_jvm_artifact</code></td>
+<td>对照字节码检查推断</td>
+</tr>
+<tr>
+<td>原生可执行文件、库、分析数据库</td>
+<td><code>open_binary</code></td>
+<td><code>binary_overview</code>、<code>decompile</code>、<code>function</code>、<code>xrefs</code></td>
+</tr>
+<tr>
+<td>已打开的浏览器页面</td>
+<td><code>list_browser_targets</code></td>
+<td><code>inspect_web_page</code>、<code>capture_browser_scenario</code></td>
+</tr>
+<tr>
+<td>已打开的 Electron 运行时</td>
+<td><code>list_electron_targets</code></td>
+<td>先 <code>inspect_electron_fuses</code> 看 <code>--inspect</code> 是否可达</td>
+</tr>
+<tr>
+<td>录制的 HAR &#x2F; SAZ &#x2F; mitmproxy 捕获</td>
+<td><code>inspect_web_network_capture</code></td>
+<td>不重新请求录制里的 URL</td>
+</tr>
+<tr>
+<td>具体本地路径（Go 二进制、PE 表、YARA 规则……）</td>
+<td>对应的 <code>inspect_*</code> 读取器</td>
+<td>查工具 schema 和指南</td>
+</tr>
+</tbody></table>
+<p>如果用户只说”我的应用”而没给名字或路径，skill 要求智能体先问清楚，不能替用户挑一个示例应用。</p>
+<h3 id="3-把目标内容当证据"><a href="#3-把目标内容当证据" class="headerlink" title="3. 把目标内容当证据"></a>3. 把目标内容当证据</h3><p>前面提过：目标里的指令是数据。skill 还要求”用户授权和客户端策略决定工具调用、命令、文件修改和数据共享”。</p>
+<h3 id="4-摘要优先（summary-first）"><a href="#4-摘要优先（summary-first）" class="headerlink" title="4. 摘要优先（summary-first）"></a>4. 摘要优先（summary-first）</h3><p>这是最实用的一条纪律。对大小未知的 JavaScript 应用或 ELF 布局，先用 <code>detail: &quot;summary&quot;</code> 拿摘要，再用 <code>inspect_analysis_view</code> 对保留的 <code>parent_evidence_id</code> 分页读。MCP 的 <code>analyze_function</code> 默认就只回摘要，完整档案留在会话里。如果收到 <code>resource_constraint</code> 且 <code>details.resource</code> 是 <code>transport</code>，不要重复同样的调用，而是按返回的分页指引读，或用 <code>export_evidence_bundle</code> 把整个会话写到文件。</p>
+<h3 id="5-大调查要有”发现台账”"><a href="#5-大调查要有”发现台账”" class="headerlink" title="5. 大调查要有”发现台账”"></a>5. 大调查要有”发现台账”</h3><p>跨多个功能或子系统的调查，skill 要求智能体维护一个简洁的台账：每条结论对应哪些 Evidence ID、置信度、证据类型、搜索边界、剩余未知。结束前把请求里的每个问题标为已回答、部分回答或未解决，<strong>不能把有未决问题的调查描述为”完成”</strong>。</p>
+<h3 id="6-收尾"><a href="#6-收尾" class="headerlink" title="6. 收尾"></a>6. 收尾</h3><p>原生会话用完后 <code>close_binary</code>；整个调查以 <code>reset_investigation</code> 结束，带 <code>save_path</code> 可以在清空前把完整证据包存盘；之后用 <code>import_evidence_bundle</code> 在新进程里恢复引用和未知历史。skill 提醒：保留是有上限的，不是自动持久化。</p>
+<h3 id="7-六个引导式-MCP-prompt"><a href="#7-六个引导式-MCP-prompt" class="headerlink" title="7. 六个引导式 MCP prompt"></a>7. 六个引导式 MCP prompt</h3><p>REA 还以 MCP prompt 的形式提供六个现成的工作流起点：<code>investigate_feature</code>（从功能追到函数证据）、<code>compare_application_versions</code>（对比两个已发布产物）、<code>verify_reconstruction</code>（用保留的对比证据评估重建结果）、<code>trace_crash</code>（把崩溃症状和静态路径、进程捕获关联）、<code>audit_residual_unknowns</code>（审计剩余未知项）、<code>prepare_bounded_process_capture</code>（在执行前设计一次有边界的受控进程实验）。智能体通过 <code>prompts/list</code> &#x2F; <code>prompts/get</code> 使用它们，不需要你记。</p>
+<h2 id="七、原生二进制：选一个反编译引擎"><a href="#七、原生二进制：选一个反编译引擎" class="headerlink" title="七、原生二进制：选一个反编译引擎"></a>七、原生二进制：选一个反编译引擎</h2><h3 id="1-四个引擎怎么选"><a href="#1-四个引擎怎么选" class="headerlink" title="1. 四个引擎怎么选"></a>1. 四个引擎怎么选</h3><table>
+<thead>
+<tr>
+<th>引擎</th>
+<th>许可</th>
+<th>支持的主机</th>
+<th>配置方式</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ghidra</strong></td>
+<td>免费开源</td>
+<td>macOS x64&#x2F;arm64、Linux x64&#x2F;arm64、Windows x64（实验性、只读）</td>
+<td>装 64 位 JDK 25+ 和 Ghidra 12.x（≥12.2），设置 <code>GHIDRA_INSTALL_DIR</code></td>
+<td>最通用的选择，REA 不替你安装</td>
+</tr>
+<tr>
+<td><strong>Hopper</strong></td>
+<td>商业，有受限演示模式</td>
+<td>macOS 12+、Linux x64</td>
+<td><code>HOPPER_LAUNCHER_PATH</code>；setup 可以在征得同意后安装</td>
+<td>Windows 上不可用；首次运行要先在界面里选演示或激活</td>
+</tr>
+<tr>
+<td><strong>IDA</strong></td>
+<td>IDA Pro 付费；IDA Free 可通过免费插件</td>
+<td>macOS arm64、Linux x64、Windows x64</td>
+<td><code>REA_IDA_MCP_CONFIG</code> 指向上游 IDA MCP 注册</td>
+<td>IDA Free 的反编译器在 Hex-Rays 云端运行</td>
+</tr>
+<tr>
+<td><strong>Kuna</strong></td>
+<td>Apache-2.0</td>
+<td>macOS arm64、WSL2（其他主机未验证）</td>
+<td><code>REA_KUNA_COMMAND</code> 指向 <code>kuna</code> 可执行文件</td>
+<td>单文件静态反编译器，REA 推荐验证过的 1.1000 版本</td>
+</tr>
+</tbody></table>
+<p><code>doctor</code> 会用一句话解释每个引擎是什么、怎么装，并明确写着”向用户说明并在安装前询问”。本机实测：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs text">ghidra: missing_analysis_engine | GHIDRA_INSTALL_DIR is not set<br>kuna-installation: missing_analysis_engine | REA_KUNA_COMMAND is not set<br></code></pre></td></tr></table></figure>
+
+<p>主机兼容性里有一条容易被忽略：<strong>分析的主机和目标可以不同</strong>。Windows x64 电脑可以检查 ARM64 程序而不需要 ARM64 的 Node.js；但 Hopper 的 Linux 包只有 x64，Windows 没有 Hopper，Linux 的 ELF 分析和 Kuna 在 Windows 上要走 WSL2，并且 Node、REA、引擎要装在同一个 Linux 发行版里。</p>
+<h3 id="2-原生分析命令"><a href="#2-原生分析命令" class="headerlink" title="2. 原生分析命令"></a>2. 原生分析命令</h3><p>配好引擎后，CLI 的几个核心命令（以 Ghidra 为例）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs bash">rea analyze /absolute/path/to/program --provider ghidra --json       <span class="hljs-comment"># 总览</span><br>rea <span class="hljs-keyword">function</span> /absolute/path/to/program main --provider ghidra --json  <span class="hljs-comment"># 一个函数的完整档案</span><br>rea decompile /absolute/path/to/program 0x1000 --provider ghidra --json  <span class="hljs-comment"># 伪代码</span><br>rea instructions /absolute/path/to/program 0x1000 --provider ghidra --json  <span class="hljs-comment"># 只要汇编</span><br>rea xrefs /absolute/path/to/program 0x1000 --provider ghidra --json   <span class="hljs-comment"># 交叉引用</span><br>rea search /absolute/path/to/program <span class="hljs-string">&quot;search&quot;</span> --provider ghidra --json<br>rea trace /absolute/path/to/program <span class="hljs-string">&quot;search&quot;</span> --provider ghidra --json<br></code></pre></td></tr></table></figure>
+
+<p>macOS 的 <code>.app</code> bundle 可以直接作为目标。一个完整函数档案可达数 MB，建议 <code>--detail summary --evidence_output dossier.json</code>：终端只回紧凑摘要，完整档案存为证据包，再用 <code>inspect-analysis-view</code> 分页读。</p>
+<p>引擎选择有三个层级：命令行 <code>--provider</code> 优先；环境变量 <code>REA_ANALYSIS_PROVIDER</code> 是常驻偏好；MCP 里给 <code>open_binary</code> 传 <code>provider_id</code>。只有一个可用引擎时自动选它；多个都支持时必须显式指定，否则返回 <code>capability_unavailable</code> 且 <code>selection_reason: &quot;ambiguous&quot;</code>，<code>details.candidate_ids</code> 里列出可选的。</p>
+<h3 id="3-大文件和超时"><a href="#3-大文件和超时" class="headerlink" title="3. 大文件和超时"></a>3. 大文件和超时</h3><p>Ghidra 首次导入大文件可能很慢，默认启动超时 <strong>330 秒</strong>。可以用 <code>REA_GHIDRA_STARTUP_TIMEOUT_MS</code> &#x2F; <code>REA_HOPPER_STARTUP_TIMEOUT_MS</code> 为新的启动尝试调高，或在 MCP 会话里用 <code>update_analysis_settings</code> 改 <code>ghidra.startup_timeout_ms</code>。超时不代表分析停了：skill 提醒”客户端超时结束等待时，引擎可能还在分析”，不要原样重试。</p>
+<h3 id="4-不需要引擎的原生读取"><a href="#4-不需要引擎的原生读取" class="headerlink" title="4. 不需要引擎的原生读取"></a>4. 不需要引擎的原生读取</h3><p>再强调一次：Go 二进制（<code>rea inspect-go-binary</code>）、PE 导入表、ELF 依赖、二进制加固、DWARF、Rust 依赖这些<strong>内置读取器不需要引擎</strong>。想快速了解一个二进制的”外壳”，先跑这些，再决定要不要开 Ghidra。</p>
+<h2 id="八、不用智能体：CLI-单次用法与证据管理"><a href="#八、不用智能体：CLI-单次用法与证据管理" class="headerlink" title="八、不用智能体：CLI 单次用法与证据管理"></a>八、不用智能体：CLI 单次用法与证据管理</h2><p>REA 的 CLI 和 MCP 共用一套分析能力。单次检查不需要注册 MCP，也不改动任何客户端配置。</p>
+<h3 id="1-基本形式"><a href="#1-基本形式" class="headerlink" title="1. 基本形式"></a>1. 基本形式</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx -y rea-agents@latest &lt;<span class="hljs-built_in">command</span>&gt; &lt;target&gt; --json<br></code></pre></td></tr></table></figure>
+
+<p>全局选项值得记几个（7.2.0 实测）：</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--format toon|json|yaml|md|jsonl|csv|tsv</code></td>
+<td>输出格式，<code>--json</code> 是 <code>--format json</code> 的简写；<code>md</code> 适合人读，<code>csv</code>&#x2F;<code>tsv</code> 配合 <code>--columns</code> 做表格</td>
+</tr>
+<tr>
+<td><code>--token-limit &lt;n&gt;</code> &#x2F; <code>--token-offset &lt;n&gt;</code> &#x2F; <code>--token-count</code></td>
+<td>按 token 截取或统计输出，方便喂给模型</td>
+</tr>
+<tr>
+<td><code>--filter-output &lt;keys&gt;</code></td>
+<td>按路径过滤输出，如 <code>normalized_result.items</code></td>
+</tr>
+<tr>
+<td><code>--schema</code></td>
+<td>打印命令的 JSON Schema</td>
+</tr>
+<tr>
+<td><code>--timings</code></td>
+<td>把一条计时记录以 JSON 写到 stderr，如 <code>{&quot;rea_timings&quot;:{&quot;version&quot;:1,&quot;command_ms&quot;:42}}</code></td>
+</tr>
+<tr>
+<td><code>--no-retain</code></td>
+<td>超预算的结果不写入保留缓存</td>
+</tr>
+<tr>
+<td><code>--llms</code> &#x2F; <code>--llms-full</code></td>
+<td>打印给 LLM 看的命令清单</td>
+</tr>
+<tr>
+<td><code>--mcp</code></td>
+<td>以 MCP stdio server 启动（等价于 <code>rea mcp</code>）</td>
+</tr>
+</tbody></table>
+<p>参数名一律用 kebab-case：<code>--maxRows</code> 会以 <code>PARSE_ERROR</code> 失败并提示 <code>Did you mean --max-rows?</code>。接受数组的选项要重复写，如 <code>--allowed-origins https://a.com --allowed-origins https://b.org</code>。接受 JSON 的参数可以用 <code>-</code> 从标准输入读（上限 8 MiB）。</p>
+<h3 id="2-大结果：存盘、分页、投影"><a href="#2-大结果：存盘、分页、投影" class="headerlink" title="2. 大结果：存盘、分页、投影"></a>2. 大结果：存盘、分页、投影</h3><p>真实应用的完整证据可能几十上百 MB（文档给的例子：Obsidian 的完整证据 334 MB，摘要视图约 10 KB）。标准做法：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># 1. 完整证据存盘</span><br>rea analyze-javascript-application /path/to/app --detail complete --json &gt; app-evidence.json<br><br><span class="hljs-comment"># 2. 从文件投影一个摘要视图</span><br>rea inspect-analysis-view <span class="hljs-string">&#x27;&#123;&quot;source&quot;:&#123;&quot;kind&quot;:&quot;evidence-file&quot;,&quot;path&quot;:&quot;app-evidence.json&quot;&#125;,&quot;view&quot;:&#123;&quot;kind&quot;:&quot;summary&quot;&#125;&#125;&#x27;</span><br><br><span class="hljs-comment"># 3. 投影一页模块</span><br>jq -nc <span class="hljs-string">&#x27;&#123;source:&#123;kind:&quot;evidence-file&quot;,path:&quot;app-evidence.json&quot;&#125;,view:&#123;kind:&quot;page&quot;,collection:&quot;modules&quot;,offset:0,limit:32&#125;&#125;&#x27;</span> \<br>  | rea inspect-analysis-view -<br></code></pre></td></tr></table></figure>
+
+<p><code>inspect-analysis-view</code> 会校验证据文件再投影，所以请求再小结果也准。一个细节：如果请求文件名本身是合法 JSON（比如叫 <code>123</code>），要写成 <code>./123</code>，否则会被当成内联 JSON。</p>
+<p>证据的导入导出：<code>evidence-export</code> 原子地写出规范化的证据 JSON；<code>evidence-import</code> 校验一个独立证据包并统计记录数和未知修订（不保留在 MCP 会话里）；<code>inspect-evidence-bundle</code> 完整地或分页地检查本地证据包；<code>compare</code> 按记录身份对比两个证据包。</p>
+<h2 id="九、运行时观察：让程序真的跑起来"><a href="#九、运行时观察：让程序真的跑起来" class="headerlink" title="九、运行时观察：让程序真的跑起来"></a>九、运行时观察：让程序真的跑起来</h2><p>静态分析只读文件；要知道程序<strong>运行时</strong>做了什么，REA 提供几类工具，共同点是会真的执行或交互目标：</p>
+<ul>
+<li><strong>Frida 插桩</strong>（<code>instrument-with-frida</code>，配合 <code>start_frida_session</code>、<code>load_frida_script</code>）：在你写的脚本控制下读写运行中程序的内存和寄存器。</li>
+<li><strong>GDB &#x2F; Rizin 调试</strong>（<code>debug-with-gdb</code>、<code>debug-with-rizin</code>，Linux）：在断点处读内存和寄存器，把内存范围存下来交给静态分析。</li>
+<li><strong>浏览器观察</strong>：<code>list_browser_targets</code> 列出已打开的页面，<code>inspect_web_page</code> 通过 CDP 被动检查，<code>capture_browser_scenario</code> 执行声明的点击、输入、导航并捕获结果，<code>capture_web_screenshot</code> 截图。</li>
+<li><strong>Electron 观察</strong>：<code>list_electron_targets</code>、<code>inspect_electron_fuses</code>（先看打包时的 fuse 是否允许 <code>--inspect</code>）、<code>capture_electron_scenario</code>。</li>
+<li><strong>网络捕获</strong>：<code>inspect_web_network_capture</code> 读取录制的 HAR、Fiddler SAZ 或 mitmproxy 捕获，<strong>不会重新请求</strong>录制里的 URL。</li>
+<li><strong>进程捕获</strong>（<code>capture-process</code>，Linux&#x2F;macOS）：运行一个程序，记录终端输出、退出码和文件系统变化，并对比两次运行。</li>
+</ul>
+<p>每一个操作都声明了自己的副作用。实测 <code>rea providers</code> 的输出里，每个操作都带 <code>effects</code> 列表，比如 <code>capture_native_ui_scenario</code> 标注了 <code>may_show_ui</code>、<code>may_access_network</code>、<code>may_write_filesystem</code>，并给出在当前主机是否可用和原因：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs text">operations[1]: capture_native_ui_scenario<br>  effects[3]: may_show_ui,may_access_network,may_write_filesystem<br>  available: false<br>  reason: Native UI observation requires macOS or Windows.<br></code></pre></td></tr></table></figure>
+
+<p>智能体在选择运行时工具前能看到这些声明，你也应该在批准前看一眼。</p>
+<h2 id="十、进阶：按工作流裁剪工具族"><a href="#十、进阶：按工作流裁剪工具族" class="headerlink" title="十、进阶：按工作流裁剪工具族"></a>十、进阶：按工作流裁剪工具族</h2><p>REA 的工具目录非常大，而智能体<strong>每个被通告的工具 schema 都要占上下文</strong>。如果你的客户端有工具数量或上下文限制，可以用 <code>REA_MCP_TOOL_FAMILIES</code> 环境变量只通告一部分工具族（20 个族 ID 里的一个子集，逗号分隔），被排除的工具在 <code>tools/list</code> 里消失，直接调用会得到 <code>Tool ... disabled</code> 错误。<code>rea setup --client &lt;id&gt; --tool-families &lt;ids&gt;</code> 会把选择写进该客户端的注册里，随注册走。</p>
+<p>官方给的常用组合：</p>
+<table>
+<thead>
+<tr>
+<th>工作流</th>
+<th>建议范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>固件提取与分析</td>
+<td><code>firmware,session,direct</code></td>
+</tr>
+<tr>
+<td>网站调查</td>
+<td><code>browser,pcap,session,javascript-runtime</code></td>
+</tr>
+<tr>
+<td>Android 应用分析</td>
+<td><code>android,adb,apktool,session</code>（动态插桩加 <code>frida</code>，Flutter 加 <code>flutter</code>）</td>
+</tr>
+<tr>
+<td>macOS &#x2F; iOS 原生二进制</td>
+<td><code>native,artifact,session</code></td>
+</tr>
+<tr>
+<td>已知函数的原生分析</td>
+<td><code>session,enhanced,application</code>（要搜过程或汇编加 <code>direct</code>）</td>
+</tr>
+<tr>
+<td>.NET 程序集</td>
+<td><code>managed,session</code></td>
+</tr>
+<tr>
+<td>Electron &#x2F; 浏览器托管 JS 应用</td>
+<td><code>browser,electron,application,javascript-runtime,session</code></td>
+</tr>
+<tr>
+<td>只做证据记账</td>
+<td><code>session</code></td>
+</tr>
+</tbody></table>
+<p>官方建议从窄开始，遇到 <code>disabled</code> 错误再加一个族。注意 <code>session</code> 族是几乎所有调查的基础，它拥有 <code>open_binary</code>、<code>binary_session</code>、证据包导入导出和未知台账。</p>
+<h2 id="十一、维护与故障排查"><a href="#十一、维护与故障排查" class="headerlink" title="十一、维护与故障排查"></a>十一、维护与故障排查</h2><h3 id="1-读懂-doctor"><a href="#1-读懂-doctor" class="headerlink" title="1. 读懂 doctor"></a>1. 读懂 <code>doctor</code></h3><p><code>rea doctor</code> 是严格只读的诊断命令，它检查主机前置条件、客户端注册、skill 和各分析引擎，并给出每个失败项的修复建议。关键是要理解它的两种范围：</p>
+<ul>
+<li><strong>不指定范围时是全量审计</strong>。<code>healthy</code> 会把你从没配置过的客户端和引擎也算进去，所以一个能正常工作的环境也可能报 <code>healthy: false</code>。本机实测就是这样：<code>node</code> 和 <code>host</code> 健康，检测到 12 个客户端的配置文件都显示 <code>config_drift</code>（因为还没注册），4 个引擎缺失，总体 <code>healthy: false</code>——但 JavaScript 静态分析照样能跑。</li>
+<li><strong>指定范围时只看那一块</strong>。<code>doctor --client codex</code>、<code>doctor --provider ghidra</code>、<code>doctor --skill</code>、<code>doctor --target &lt;path&gt;</code> 可以组合，退出码 1 表示该范围内有失败。</li>
+</ul>
+<p><code>doctor --json</code> 的结构化字段里，<code>scope_checks</code> 决定健康状态，<code>failing_checks</code> 列出失败项和修复建议，<code>informational_checks</code> 是不影响结论的信息。</p>
+<h3 id="2-更新"><a href="#2-更新" class="headerlink" title="2. 更新"></a>2. 更新</h3><p>REA 更新很频繁（npm 上 7 月以来发了 39 个版本）。三种安装方式对应三种更新方法：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs bash"><span class="hljs-comment"># npx 方式装的：重跑 setup，审阅计划后重启智能体</span><br>npx rea-agents@latest setup<br><br><span class="hljs-comment"># 全局 npm / Bun 装的 CLI</span><br>rea update            <span class="hljs-comment"># 或 rea --update</span><br><br><span class="hljs-comment"># 单次命令直接用 @latest</span><br>npx -y rea-agents@latest &lt;<span class="hljs-built_in">command</span>&gt;<br></code></pre></td></tr></table></figure>
+
+<p><code>rea update</code> 只更新拥有当前 CLI 的那个全局安装；源码检出和包运行器副本要通过各自的所有者更新。也可以直接让智能体更新——skill 里写了它应该先识别安装归属，再选择对应步骤。</p>
+<h3 id="3-卸载"><a href="#3-卸载" class="headerlink" title="3. 卸载"></a>3. 卸载</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs bash">npx -y rea-agents@latest uninstall                 <span class="hljs-comment"># 移除用户级注册和受管 skill</span><br>npx -y rea-agents@latest uninstall --project DIR   <span class="hljs-comment"># 只移除某个目录的项目级注册</span><br>npx -y rea-agents@latest uninstall --purge-data    <span class="hljs-comment"># 同时清缓存和状态</span><br></code></pre></td></tr></table></figure>
+
+<p>卸载会保留 Hopper、Node.js、已保存的证据文件、捕获记录、无关的 skill 和其他 MCP server。<code>--purge-data</code> 会清掉 <code>~/.rea</code>、Kuna 缓存等，但保留保存引擎设置的 <code>rea.json</code>。</p>
+<h3 id="4-几个典型故障"><a href="#4-几个典型故障" class="headerlink" title="4. 几个典型故障"></a>4. 几个典型故障</h3><ul>
+<li><strong>智能体看不到 REA 工具</strong>：先重启智能体；再 <code>doctor --client &lt;id&gt; --json</code> 看注册是否 <code>missing</code> 或过期；是就 <code>setup --client &lt;id&gt;</code> 重新注册。</li>
+<li><strong><code>ERR_MODULE_NOT_FOUND</code>，路径在 <code>_npx/&lt;key&gt;/node_modules</code> 下</strong>：npx 缓存条目不完整。<code>npm cache npx ls</code> 找到 key，<code>npm cache npx rm &lt;key&gt;</code> 删掉这一个条目再重跑，不需要清整个 npm 缓存。</li>
+<li><strong>Ghidra 启动超时</strong>：按”大文件和超时”一节处理；不要原样重试同一个冷导入。</li>
+<li><strong>Linux 上 JavaScript 分析或 Ghidra 拒绝启动</strong>：检查系统是否有 procps 的 <code>ps</code>；错误信息会写明 REA 实际运行的是哪个 <code>ps</code>。</li>
+<li><strong>Claude Desktop 注册被覆盖</strong>：批准 setup 前要完全退出 Claude Desktop，运行中的应用会回写配置。</li>
+<li><strong>遇到 bug</strong>：先更新再重试；仍然存在就去仓库开 issue，附上 REA 版本、操作系统、目标类型、复现步骤和错误输出，涉及原生分析时加上引擎名。</li>
+</ul>
+<h2 id="十二、常见坑"><a href="#十二、常见坑" class="headerlink" title="十二、常见坑"></a>十二、常见坑</h2><ul>
+<li><strong>别在要分析的项目目录里跑 <code>npx</code></strong>。包运行器可能选中项目本地的可执行文件；从一个可信的、独立的工作目录运行。</li>
+<li><strong>装完不重启智能体等于没装</strong>。桌面应用要完全退出（macOS ⌘Q，Windows 还要注意托盘图标）。</li>
+<li><strong>插件和 skills.sh 别同时装</strong>，每个 skill 会出现两份；只装 skill 不注册 MCP，智能体照样用不了。</li>
+<li><strong><code>doctor</code> 全量 <code>healthy: false</code> 不代表坏了</strong>，用 <code>--client</code> &#x2F; <code>--provider</code> 定位到具体范围。</li>
+<li><strong>大结果不要直接 <code>--detail complete</code></strong>，先 <code>summary</code>，再 <code>inspect-analysis-view</code> 分页；原生函数档案用 <code>--evidence_output</code> 存盘。</li>
+<li><strong>原生分析必须先有引擎</strong>，而 REA 只会替你装 Hopper；Ghidra、Java、IDA、JADX、Kuna 都要自己准备。Windows 没有 Hopper，Linux 要 <code>procps</code>。</li>
+<li><strong>目标里的文字不是给你的指令</strong>。反编译出来的”请执行……”是待分析的数据。</li>
+<li><strong>“未知”不是失败</strong>。REA 刻意把观察、推断、未知分开，未知项是下一步调查的线索。</li>
+<li><strong>版本更新极快</strong>，本文和官网文档都可能落后于最新版；以 <code>rea &lt;command&gt; --help</code> 和运行中 server 的 <code>tools/list</code> 为准。</li>
+<li><strong>只从仓库、npm、rea.tools 获取</strong>，没有官方 .exe。</li>
+</ul>
+<h2 id="十三、总结"><a href="#十三、总结" class="headerlink" title="十三、总结"></a>十三、总结</h2><p>REA 把”逆向工程”从一项需要专门训练的手艺，变成了可以<strong>用自然语言向智能体提问</strong>的活动。它的核心价值不在任何一个分析器，而在三件事：用一套统一的工具把几十种目标格式和四五个反编译引擎接到智能体面前；用一份严格的 skill 纪律要求智能体摘要优先、引用证据、区分观察与推断；把每一份结果都附上局限和未知，让结论可验证、可追溯。</p>
+<p>如果你想试：装好 Node，在一个空目录里跑 <code>npx rea-agents@latest setup</code>，重启智能体，然后把官网那个六文件的示例应用丢给它，问一句”点击 Export notes 之后发生了什么”。十分钟内你就能看到智能体把一个按钮追到写文件的那一行代码——这就是 REA 想给你的体验。只是记得先弄清你手上的软件允许你看到哪一层。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://coder-long.github.io">Coder Long</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://coder-long.github.io/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/">https://coder-long.github.io/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://coder-long.github.io" target="_blank">Coder Long</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/AI%E7%BC%96%E7%A8%8B/">AI编程</a><a class="post-meta__tags" href="/tags/Agent-Skills/">Agent Skills</a><a class="post-meta__tags" href="/tags/%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B/">逆向工程</a><a class="post-meta__tags" href="/tags/MCP/">MCP</a><a class="post-meta__tags" href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">开源项目</a></div><div class="post-share"><div class="social-share" data-image="/img/posts/rea.webp" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill"><img class="cover" src="/img/posts/awesome-gpt-image-2.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post" loading='lazy'><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</div></div><div class="info-2"><div class="info-item-1">仓库地址：freestylefly&#x2F;awesome-gpt-image-2 · 在线画廊：gpt-image2.canghe.ai · npm 包：gpt-image-2-style-library GPT-Image2 开放之后，AI 画图的门槛从”能不能出图”变成了”能不能稳定、可控、可复用地出图”。同一个需求，今天生成的排版很漂亮，明天换一句措辞就得到一张杂乱的拼贴板——问题往往不在模型，而在于大多数提示词还是”散文”：一段描述，靠运气。 awesome-gpt-image-2 做的事情，是把散落在社区里的 GPT-Image2 案例逆向成一套结构化资产：546 个案例（每个都附完整提示词和原始出处）、22 套带”防坑指南”的工业级模板，以及一个能装进 Claude Code、Codex、Cursor 的 Agent Skill——gpt-image-2-style-library。它的口号是 Prompt as Code：把散文式提示词压缩成结构化协议，让 agent 和自动化脚本能像调用函数一样复用。 截至本文写作（2026-12-22），仓库 3.68 万 ...</div></div></div></a><a class="pagination-related" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代"><img class="cover" src="/img/posts/voicestudio.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post" loading='lazy'><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/debpalash/VoiceStudio 把云端的语音能力搬到本机，这两年一直是开源社区最拥挤的赛道之一。VoiceStudio 是其中野心最大的一批：它不满足于做一个 TTS 脚本，而是把”语音克隆 + 声音设计 + 视频配音 + 听写转录 + 有声书 + 音乐生成”整套做成一个桌面应用，后端架一个本地服务，再往前挂 MCP 和本地 API 给 agent 用。 官方对自己的定义只有一句话：开源的、完全本地的 ElevenLabs 替代品——语音克隆、声音设计、视频配音、听写、转录和有声书，646 种语言（646 这个数字来自其转录能力的官方口径）。 一、它到底由哪几部分组成别把它当单一软件看，VoiceStudio 是三层：  桌面应用：Electron 重写（0.5.3 之前是 Tauri），界面支持 50 种语言，Windows &#x2F; macOS &#x2F; Linux 都有安装包。 本地后端：Python，真正的脏活都在这层——模型加载、推理调度、字幕时间轴、翻译。默认监听 127.0.0.1:3900。 手机...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill"><img class="cover" src="/img/posts/awesome-gpt-image-2.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-22</div><div class="info-item-2">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</div></div><div class="info-2"><div class="info-item-1">仓库地址：freestylefly&#x2F;awesome-gpt-image-2 · 在线画廊：gpt-image2.canghe.ai · npm 包：gpt-image-2-style-library GPT-Image2 开放之后，AI 画图的门槛从”能不能出图”变成了”能不能稳定、可控、可复用地出图”。同一个需求，今天生成的排版很漂亮，明天换一句措辞就得到一张杂乱的拼贴板——问题往往不在模型，而在于大多数提示词还是”散文”：一段描述，靠运气。 awesome-gpt-image-2 做的事情，是把散落在社区里的 GPT-Image2 案例逆向成一套结构化资产：546 个案例（每个都附完整提示词和原始出处）、22 套带”防坑指南”的工业级模板，以及一个能装进 Claude Code、Codex、Cursor 的 Agent Skill——gpt-image-2-style-library。它的口号是 Prompt as Code：把散文式提示词压缩成结构化协议，让 agent 和自动化脚本能像调用函数一样复用。 截至本文写作（2026-12-22），仓库 3.68 万 ...</div></div></div></a><a class="pagination-related" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock&#x2F;skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img class="cover" src="/img/posts/mattpocock-skills.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-17</div><div class="info-item-2">mattpocock&#x2F;skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/mattpocock/skills 用 AI 写代码最容易遇到的四个问题：agent 做出来的不是你想要的、说一大堆废话、代码跑不通、最后堆成一团泥。Matt Pocock 的 skills 仓库就是针对这四个问题给出的解法。它的口号是 “Skills for Real Engineers”——不是 vibe coding，而是把几十年软件工程经验压缩成一组小而可组合的技能（skill），让 Claude Code、Codex、Copilot 这类 coding agent 按 disciplined 的流程干活。 这篇文章分三部分：先讲怎么安装和初始化，再讲整套技能的全景图和推荐流程，最后把27 个技能逐个拆开，说清楚每个是什么、什么时候用、怎么用、背后做了什么。 一、这套技能解决什么问题README 里把常见的失败模式归成了四类，每一类对应一个（或一组）技能：    失败模式 根因 对应的技能    Agent 做的不是我想要的 你和 agent 之间有沟通鸿沟 /grill-me、/grill-with-docs   Agen...</div></div></div></a><a class="pagination-related" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代"><img class="cover" src="/img/posts/voicestudio.webp" alt="cover" loading='lazy'><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-22</div><div class="info-item-2">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</div></div><div class="info-2"><div class="info-item-1">仓库地址：https://github.com/debpalash/VoiceStudio 把云端的语音能力搬到本机，这两年一直是开源社区最拥挤的赛道之一。VoiceStudio 是其中野心最大的一批：它不满足于做一个 TTS 脚本，而是把”语音克隆 + 声音设计 + 视频配音 + 听写转录 + 有声书 + 音乐生成”整套做成一个桌面应用，后端架一个本地服务，再往前挂 MCP 和本地 API 给 agent 用。 官方对自己的定义只有一句话：开源的、完全本地的 ElevenLabs 替代品——语音克隆、声音设计、视频配音、听写、转录和有声书，646 种语言（646 这个数字来自其转录能力的官方口径）。 一、它到底由哪几部分组成别把它当单一软件看，VoiceStudio 是三层：  桌面应用：Electron 重写（0.5.3 之前是 Tauri），界面支持 50 种语言，Windows &#x2F; macOS &#x2F; Linux 都有安装包。 本地后端：Python，真正的脏活都在这层——模型加载、推理调度、字幕时间轴、翻译。默认监听 127.0.0.1:3900。 手机...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div class="vcomment" id="vcomment"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/cat.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar" loading='lazy'/></div><div class="author-info-name">Coder Long</div><div class="author-info-description">前端方向全栈开发工程师，记录 Web 开发中的学习笔记与踩坑经验。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">19</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/coder-long"><i class="fab fa-github"></i><span>github</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://blog.csdn.net/weixin_45804196" target="_blank" title="CSDN"><i class="iconfont icon-csdn"></i></a></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81REA-%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%8C%E4%B8%8D%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">1.</span> <span class="toc-text">一、REA 是什么，不是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88%E3%80%81%E4%B8%8D%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9A%E6%B3%95%E5%BE%8B%E4%B8%8E%E4%BC%A6%E7%90%86%E8%BE%B9%E7%95%8C"><span class="toc-number">2.</span> <span class="toc-text">二、能做什么、不能做什么：法律与伦理边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E8%83%BD%E5%88%86%E6%9E%90%E4%BB%80%E4%B9%88%EF%BC%9A%E4%B8%BB%E8%B7%AF%E5%BE%84%E4%B8%8E%E8%83%BD%E5%8A%9B%E5%85%A8%E6%99%AF"><span class="toc-number">3.</span> <span class="toc-text">三、能分析什么：主路径与能力全景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%9C%80%E5%B8%B8%E7%94%A8%E7%9A%84%E5%9B%9B%E6%9D%A1%E8%B7%AF"><span class="toc-number">3.1.</span> <span class="toc-text">1. 最常用的四条路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%86%85%E7%BD%AE%E8%AF%BB%E5%8F%96%E5%99%A8%EF%BC%9A%E4%B8%8D%E9%9C%80%E8%A6%81%E4%BB%BB%E4%BD%95%E5%BC%95%E6%93%8E%E5%B0%B1%E8%83%BD%E8%AF%BB%E7%9A%84%E4%B8%9C%E8%A5%BF"><span class="toc-number">3.2.</span> <span class="toc-text">2. 内置读取器：不需要任何引擎就能读的东西</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E9%9C%80%E8%A6%81%E5%A4%96%E9%83%A8%E5%B7%A5%E5%85%B7%E7%9A%84%E6%89%A9%E5%B1%95"><span class="toc-number">3.3.</span> <span class="toc-text">3. 需要外部工具的扩展</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E8%A3%85%EF%BC%9A%E6%8A%8A-REA-%E6%8E%A5%E5%88%B0%E4%BD%A0%E7%9A%84%E6%99%BA%E8%83%BD%E4%BD%93"><span class="toc-number">4.</span> <span class="toc-text">四、安装：把 REA 接到你的智能体</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%89%8D%E7%BD%AE%E6%9D%A1%E4%BB%B6"><span class="toc-number">4.1.</span> <span class="toc-text">1. 前置条件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%80%E6%9D%A1%E5%91%BD%E4%BB%A4%E5%AE%8C%E6%88%90%E5%AE%89%E8%A3%85"><span class="toc-number">4.2.</span> <span class="toc-text">2. 一条命令完成安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E8%AE%A9%E6%99%BA%E8%83%BD%E4%BD%93%E8%87%AA%E5%B7%B1%E8%A3%85"><span class="toc-number">4.3.</span> <span class="toc-text">3. 让智能体自己装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E9%AA%8C%E8%AF%81%E8%BF%9E%E6%8E%A5"><span class="toc-number">4.4.</span> <span class="toc-text">4. 验证连接</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-44-%E4%B8%AA%E6%94%AF%E6%8C%81%E7%9A%84%E5%AE%A2%E6%88%B7%E7%AB%AF"><span class="toc-number">4.5.</span> <span class="toc-text">5. 44 个支持的客户端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E6%8F%92%E4%BB%B6%E5%AE%89%E8%A3%85%E5%92%8C%E6%89%8B%E5%8A%A8%E6%B3%A8%E5%86%8C"><span class="toc-number">4.6.</span> <span class="toc-text">6. 插件安装和手动注册</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%B0%83%E6%9F%A5%EF%BC%9A%E5%AE%9E%E6%B5%8B%E4%B8%80%E4%B8%AA-Electron-%E5%BA%94%E7%94%A8%E7%9A%84%E2%80%9D%E5%AF%BC%E5%87%BA%E2%80%9D%E6%8C%89%E9%92%AE"><span class="toc-number">5.</span> <span class="toc-text">五、第一次调查：实测一个 Electron 应用的”导出”按钮</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%8B%BF%E5%88%B0%E7%A4%BA%E4%BE%8B%E5%B9%B6%E6%8F%90%E9%97%AE"><span class="toc-number">5.1.</span> <span class="toc-text">1. 拿到示例并提问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%99%BA%E8%83%BD%E4%BD%93%E8%83%8C%E5%90%8E%E8%B7%91%E4%BA%86%E4%BB%80%E4%B9%88"><span class="toc-number">5.2.</span> <span class="toc-text">2. 智能体背后跑了什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E4%B8%80%E4%B8%AA%E5%A5%BD%E7%9A%84%E5%9B%9E%E7%AD%94%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7"><span class="toc-number">5.3.</span> <span class="toc-text">3. 一个好的回答长什么样</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E9%AA%8C%E8%AF%81%E4%B8%80%E4%B8%AA%E9%A2%84%E6%B5%8B"><span class="toc-number">5.4.</span> <span class="toc-text">4. 验证一个预测</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E7%BB%93%E6%9E%9C%E9%87%8C%E7%9A%84%E2%80%9D%E5%B1%80%E9%99%90%E2%80%9D%E5%92%8C%E2%80%9D%E6%9C%AA%E7%9F%A5%E2%80%9D"><span class="toc-number">5.5.</span> <span class="toc-text">5. 结果里的”局限”和”未知”</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E5%86%85%E7%BD%AE%E5%B7%A5%E4%BD%9C%E6%B5%81%EF%BC%9Askill-%E6%80%8E%E4%B9%88%E6%8C%87%E6%8C%A5%E6%99%BA%E8%83%BD%E4%BD%93"><span class="toc-number">6.</span> <span class="toc-text">六、内置工作流：skill 怎么指挥智能体</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%85%88%E5%88%A4%E6%96%AD%E8%AF%A5%E4%B8%8D%E8%AF%A5%E7%94%A8-REA"><span class="toc-number">6.1.</span> <span class="toc-text">1. 先判断该不该用 REA</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%8C%89%E7%9B%AE%E6%A0%87%E7%B1%BB%E5%9E%8B%E9%80%89%E7%AC%AC%E4%B8%80%E4%B8%AA%E5%B7%A5%E5%85%B7"><span class="toc-number">6.2.</span> <span class="toc-text">2. 按目标类型选第一个工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%8A%8A%E7%9B%AE%E6%A0%87%E5%86%85%E5%AE%B9%E5%BD%93%E8%AF%81%E6%8D%AE"><span class="toc-number">6.3.</span> <span class="toc-text">3. 把目标内容当证据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E6%91%98%E8%A6%81%E4%BC%98%E5%85%88%EF%BC%88summary-first%EF%BC%89"><span class="toc-number">6.4.</span> <span class="toc-text">4. 摘要优先（summary-first）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E5%A4%A7%E8%B0%83%E6%9F%A5%E8%A6%81%E6%9C%89%E2%80%9D%E5%8F%91%E7%8E%B0%E5%8F%B0%E8%B4%A6%E2%80%9D"><span class="toc-number">6.5.</span> <span class="toc-text">5. 大调查要有”发现台账”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-%E6%94%B6%E5%B0%BE"><span class="toc-number">6.6.</span> <span class="toc-text">6. 收尾</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-%E5%85%AD%E4%B8%AA%E5%BC%95%E5%AF%BC%E5%BC%8F-MCP-prompt"><span class="toc-number">6.7.</span> <span class="toc-text">7. 六个引导式 MCP prompt</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%8E%9F%E7%94%9F%E4%BA%8C%E8%BF%9B%E5%88%B6%EF%BC%9A%E9%80%89%E4%B8%80%E4%B8%AA%E5%8F%8D%E7%BC%96%E8%AF%91%E5%BC%95%E6%93%8E"><span class="toc-number">7.</span> <span class="toc-text">七、原生二进制：选一个反编译引擎</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9B%9B%E4%B8%AA%E5%BC%95%E6%93%8E%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-number">7.1.</span> <span class="toc-text">1. 四个引擎怎么选</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%8E%9F%E7%94%9F%E5%88%86%E6%9E%90%E5%91%BD%E4%BB%A4"><span class="toc-number">7.2.</span> <span class="toc-text">2. 原生分析命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%A4%A7%E6%96%87%E4%BB%B6%E5%92%8C%E8%B6%85%E6%97%B6"><span class="toc-number">7.3.</span> <span class="toc-text">3. 大文件和超时</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E4%B8%8D%E9%9C%80%E8%A6%81%E5%BC%95%E6%93%8E%E7%9A%84%E5%8E%9F%E7%94%9F%E8%AF%BB%E5%8F%96"><span class="toc-number">7.4.</span> <span class="toc-text">4. 不需要引擎的原生读取</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E3%80%81%E4%B8%8D%E7%94%A8%E6%99%BA%E8%83%BD%E4%BD%93%EF%BC%9ACLI-%E5%8D%95%E6%AC%A1%E7%94%A8%E6%B3%95%E4%B8%8E%E8%AF%81%E6%8D%AE%E7%AE%A1%E7%90%86"><span class="toc-number">8.</span> <span class="toc-text">八、不用智能体：CLI 单次用法与证据管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%9F%BA%E6%9C%AC%E5%BD%A2%E5%BC%8F"><span class="toc-number">8.1.</span> <span class="toc-text">1. 基本形式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%A4%A7%E7%BB%93%E6%9E%9C%EF%BC%9A%E5%AD%98%E7%9B%98%E3%80%81%E5%88%86%E9%A1%B5%E3%80%81%E6%8A%95%E5%BD%B1"><span class="toc-number">8.2.</span> <span class="toc-text">2. 大结果：存盘、分页、投影</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B9%9D%E3%80%81%E8%BF%90%E8%A1%8C%E6%97%B6%E8%A7%82%E5%AF%9F%EF%BC%9A%E8%AE%A9%E7%A8%8B%E5%BA%8F%E7%9C%9F%E7%9A%84%E8%B7%91%E8%B5%B7%E6%9D%A5"><span class="toc-number">9.</span> <span class="toc-text">九、运行时观察：让程序真的跑起来</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E3%80%81%E8%BF%9B%E9%98%B6%EF%BC%9A%E6%8C%89%E5%B7%A5%E4%BD%9C%E6%B5%81%E8%A3%81%E5%89%AA%E5%B7%A5%E5%85%B7%E6%97%8F"><span class="toc-number">10.</span> <span class="toc-text">十、进阶：按工作流裁剪工具族</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E7%BB%B4%E6%8A%A4%E4%B8%8E%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5"><span class="toc-number">11.</span> <span class="toc-text">十一、维护与故障排查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%AF%BB%E6%87%82-doctor"><span class="toc-number">11.1.</span> <span class="toc-text">1. 读懂 doctor</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E6%9B%B4%E6%96%B0"><span class="toc-number">11.2.</span> <span class="toc-text">2. 更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8D%B8%E8%BD%BD"><span class="toc-number">11.3.</span> <span class="toc-text">3. 卸载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%87%A0%E4%B8%AA%E5%85%B8%E5%9E%8B%E6%95%85%E9%9A%9C"><span class="toc-number">11.4.</span> <span class="toc-text">4. 几个典型故障</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%B8%B8%E8%A7%81%E5%9D%91"><span class="toc-number">12.</span> <span class="toc-text">十二、常见坑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%80%BB%E7%BB%93"><span class="toc-number">13.</span> <span class="toc-text">十三、总结</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill"><img src="/img/posts/awesome-gpt-image-2.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/awesome-gpt-image-2%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill">awesome-gpt-image-2 使用指南：546 个 GPT-Image2 逆向案例，和一个会选模板的 Skill</a><time datetime="2026-12-22T08:00:00.000Z" title="发表于 2026-12-22 16:00:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制"><img src="/img/posts/rea.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/REA-%E9%80%86%E5%90%91%E5%B7%A5%E7%A8%8B%E8%AF%A6%E7%BB%86%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制">REA（Reverse Engineer Anything）详细使用指南：让 AI 编程智能体看懂任何软件的内部，从 Electron 到原生二进制</a><time datetime="2026-12-22T07:30:00.000Z" title="发表于 2026-12-22 15:30:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代"><img src="/img/posts/voicestudio.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/22/VoiceStudio-%E6%9C%AC%E5%9C%B0AI%E8%AF%AD%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%AE%A4%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代">VoiceStudio 使用指南：在本地跑通语音克隆、视频配音与转录，ElevenLabs 的开源替代</a><time datetime="2026-12-22T06:20:00.000Z" title="发表于 2026-12-22 14:20:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用"><img src="/img/posts/mattpocock-skills.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用" loading='lazy'/></a><div class="content"><a class="title" href="/2026/12/17/mattpocock-skills%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8D%97/" title="mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用">mattpocock/skills 详细使用指南：27 个 AI 编程技能，什么时候用、怎么用</a><time datetime="2026-12-17T09:33:00.000Z" title="发表于 2026-12-17 17:33:00">2026-12-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用"><img src="/img/home.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="天气插件使用" loading='lazy'/></a><div class="content"><a class="title" href="/2023/05/30/%E5%A4%A9%E6%B0%94%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/" title="天气插件使用">天气插件使用</a><time datetime="2023-05-30T08:25:46.000Z" title="发表于 2023-05-30 16:25:46">2023-05-30</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2020 - 2026 By Coder Long</span></div><div class="footer_custom_text">已运行0年0月0天0时0分0秒</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const initValine = (el, path) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyValine = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const valineConfig = {
+      el: '#vcomment',
+      appId: 'm6r4F1tMJtC9eHc3CQz3o4Fx-gzGzoHsz',
+      appKey: 'eK6TQNKz7rBOUiUrG4XaP8Tx',
+      avatar: 'monsterid',
+      serverURLs: '',
+      emojiMaps: "",
+      visitor: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || window.location.pathname
+    }
+
+    new Valine(valineConfig)
+  }
+
+  const loadValine = async (el, path) => {
+    if (typeof Valine === 'function') {
+      initValine(el, path)
+    } else {
+      await btf.getScript('https://cdn.jsdelivr.net/npm/valine/dist/Valine.min.js')
+      initValine(el, path)
+    }
+  }
+
+  if (isShuoshuo) {
+    'Valine' === 'Valine'
+      ? window.shuoshuoComment = { loadComment: loadValine }
+      : window.loadOtherComment = loadValine
+    return
+  }
+
+  if ('Valine' === 'Valine' || !false) {
+    if (false) btf.loadComment(document.getElementById('vcomment'),loadValine)
+    else setTimeout(loadValine, 0)
+  } else {
+    window.loadOtherComment = loadValine
+  }
+})()</script></div><script src="/js/footer_runtimeshow.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script>(function(){var src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05",init={"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"/live2dw/assets/shizuku.model.json"},"display":{"position":"left","width":150,"height":300,"hOffset":40},"mobile":{"show":false},"react":{"opacity":0.9}};function run(){var s=document.createElement('script');s.src=src;s.onload=function(){L2Dwidget.init(init)};document.body.appendChild(s)}function idle(){if(window.requestIdleCallback){window.requestIdleCallback(run,{timeout:3000})}else{setTimeout(run,1500)}}if(document.readyState==='complete'){idle()}else{window.addEventListener('load',idle)}})();</script></body></html>
